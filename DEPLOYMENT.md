@@ -6,7 +6,7 @@ The official target is **bunyan.capital**. GoDaddy remains the domain registrar.
 
 1. In your Netlify account choose **Add new project → Import an existing project → GitHub** and select `inventoorDEFI/Bunyan`. The redesign is pushed to `main`.
 2. Use the branch containing this redesign. Netlify reads `netlify.toml`: build command `npm run build`, publish directory `dist`, functions directory `netlify/functions`, Node 22.
-3. Deploy and verify the Netlify URL before changing DNS. Submit a test investor request and confirm a `BN-…` record exists in Netlify's **Blobs** store `bunyan-leads`, under `requests/`. Requests do not send email notifications automatically; assign an operator to review and export new requests daily. The existing three-business-day response copy is preserved.
+3. Deploy and verify the Netlify URL before changing DNS. Submit a fictional institution partnership request and confirm a `BN-…` record exists in Netlify's **Blobs** store `bunyan-leads`, under `requests/`. Requests do not send email notifications automatically; assign an operator to review and export new requests daily. The existing three-business-day response copy is preserved.
 4. In Netlify **Domain management**, add `bunyan.capital` and `www.bunyan.capital`; make `bunyan.capital` primary. Use the precise DNS targets Netlify shows for this project.
 5. In GoDaddy DNS, back up the existing zone. Update only the web records Netlify identifies. Preserve MX, SPF, DKIM, DMARC and other email records. Do not change nameservers unless intentionally migrating the complete DNS zone.
 6. Wait for DNS verification and Netlify's HTTPS certificate, then enforce HTTPS. Verify both domains, Arabic/English, forms, and mobile navigation over HTTPS. Retain the prior deployment for rollback.
@@ -32,7 +32,7 @@ This cloud session has no Netlify account binding, and outbound access to `api.n
 ## What is functional
 
 - Original bilingual marketing pages, routing, responsive navigation, project filtering and project detail views.
-- Investor, licensed-institution and broker interest forms use a same-origin server function and private Netlify Blobs storage. Server validation, consent timestamps, honeypot, payload limits, same-origin checks and conditional rate limits are included. Storage failure never reports success. No lead data is saved in browser local storage.
+- Licensed-institution and broker request forms use a same-origin server function and private Netlify Blobs storage. Server validation, consent timestamps, honeypot, payload limits, same-origin checks and conditional rate limits are included. Storage failure never reports success. No lead data is saved in browser local storage.
 - Requests are private server data. There is no public lead listing endpoint. Netlify project access controls govern access to the Blobs store. Confirm your hosting region, operator permissions, retention and deletion process against your actual privacy practices before collecting production data. Rate-limit entries store a digest of the IP, not the raw address, and reuse one record per digest; rotate/purge these under your chosen retention process.
 
 ## Existing product integrations to verify before live financial operation

@@ -1,7 +1,7 @@
 const PHASES = [
   { en: 'Prepare', ar: 'التجهيز', stages: [['Company profile', 'ملف الشركة', 'Registration, ownership, team and past projects.', 'السجل والملكية والفريق والمشاريع السابقة.'], ['Land and title', 'الأرض والصك', 'Title deed or lease, survey and zoning.', 'الصك أو عقد الإيجار والرفع المساحي والتصنيف.'], ['Permits and approvals', 'التراخيص والموافقات', 'Building permit, Balady and utility approvals.', 'رخصة البناء وبلدي وموافقات الخدمات.'], ['Design and cost plan', 'التصاميم وخطة التكاليف', 'Drawings, bill of quantities and contractor.', 'المخططات وجدول الكميات والمقاول.']] },
-  { en: 'Qualify', ar: 'التأهيل', stages: [['Feasibility study', 'دراسة الجدوى', 'Market, sales or lease plan, cash flow.', 'السوق وخطة البيع أو التأجير والتدفقات النقدية.'], ['Independent valuation', 'التقييم المستقل', 'Valuation by a Taqeem-accredited valuer.', 'تقييم من مقيّم معتمد لدى تقييم.'], ['Readiness score', 'درجة الجاهزية', 'Gaps listed with what to fix before review.', 'قائمة بالنواقص وما يلزم إصلاحه قبل المراجعة.']] },
-  { en: 'Review', ar: 'المراجعة', stages: [['Data room', 'غرفة البيانات', 'One controlled file shared with selected partners.', 'ملف واحد مضبوط يُشارك مع شركاء مختارين.'], ['Partner matching', 'مطابقة الشركاء', 'Matched to licensed partners by size, type and city.', 'مطابقة مع شركاء مرخّصين حسب الحجم والنوع والمدينة.'], ['Institutional and Shariah review', 'المراجعة المؤسسية والشرعية', 'Questions and answers on the record, in one place.', 'الأسئلة والإجابات موثّقة في مكان واحد.']] },
+  { en: 'Qualify', ar: 'التأهيل', stages: [['Feasibility study', 'دراسة الجدوى', 'Market, sales or lease plan, cash flow.', 'السوق وخطة البيع أو التأجير والتدفقات النقدية.'], ['Independent valuation', 'التقييم المستقل', 'Valuation by an accredited valuer.', 'تقييم من مقيّم معتمد.'], ['Readiness score', 'درجة الجاهزية', 'Gaps listed with what to fix before review.', 'قائمة بالنواقص وما يلزم إصلاحه قبل المراجعة.']] },
+  { en: 'Review', ar: 'المراجعة', stages: [['Data room', 'غرفة البيانات', 'One controlled file shared with selected partners.', 'ملف واحد مضبوط يُشارك مع شركاء مختارين.'], ['Share the file with institutions', 'مشاركة الملف مع المؤسسات', 'Share the file with the licensed institutions you choose.', 'شارك الملف مع المؤسسات المرخّصة التي تختارها.'], ['Institutional and Shariah review', 'المراجعة المؤسسية والشرعية', 'Questions and answers on the record, in one place.', 'الأسئلة والإجابات موثّقة في مكان واحد.']] },
   { en: 'Execute', ar: 'التنفيذ', stages: [['Terms and close', 'الشروط والإغلاق', 'Term sheet, documents and milestone schedule agreed.', 'الاتفاق على ورقة الشروط والمستندات وجدول المراحل.']] },
 ];
 
@@ -25,29 +25,6 @@ function Track() {
   </div>;
 }
 
-function Timeline() {
-  const t = useT();
-  const rows = [
-    { en: 'Today', ar: 'اليوم', total: 60, segs: [[16, 'Preparation', 'التجهيز'], [14, 'Finding a partner', 'البحث عن شريك'], [18, 'Due diligence', 'الفحص النافي للجهالة'], [12, 'Structuring and close', 'الهيكلة والإغلاق']] },
-    { en: 'With Bunyan Build', ar: 'مع بنيان بيلد', total: 20, segs: [[6, 'Preparation', 'التجهيز'], [3, 'Matching', 'المطابقة'], [7, 'Review', 'المراجعة'], [4, 'Close', 'الإغلاق']], good: true },
-  ];
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-    {rows.map((r, i) => <div key={i}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-        <span style={{ fontWeight: 600 }}>{t(r.en, r.ar)}</span>
-        <span><span style={{ fontSize: 28, fontWeight: 600, color: r.good ? 'var(--teal-600)' : 'var(--ink-900)' }}>{t('~' + r.total, '~' + arNum(r.total))}</span> <span className="muted small">{t('weeks', 'أسبوعًا')}</span></span>
-      </div>
-      <div style={{ display: 'flex', gap: 3, width: (r.total / 60 * 100) + '%', minWidth: 120 }}>
-        {r.segs.map(([w, en, ar], j) => <div key={j} style={{ flex: w, minWidth: 0 }}>
-          <div style={{ height: 28, borderRadius: 2, background: r.good ? (j % 2 ? 'var(--teal-700)' : 'var(--teal-600)') : (j % 2 ? 'var(--line-strong)' : 'var(--slate-300)') }}></div>
-          <div className="small muted tl-lbl" style={{ marginTop: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(en, ar)}</div>
-        </div>)}
-      </div>
-    </div>)}
-    <p className="small muted">{t('Indicative, for a SAR 50M project in Riyadh. Actual timing depends on the project and the institution.', 'تقديري لمشروع بقيمة ٥٠ مليون ريال في الرياض. يختلف التوقيت الفعلي حسب المشروع والمؤسسة.')}</p>
-  </div>;
-}
-
 function Build() {
   const t = useT(); const openSignIn = React.useContext(SignInCtx);
   return <main>
@@ -55,8 +32,8 @@ function Build() {
       <div className="wrap split" style={{ paddingBlock: '48px 0', alignItems: 'end' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 48 }}>
           <span className="label">{t('Bunyan Build', 'بنيان بيلد')}</span>
-          <h1 className="h-display">{t('Get your project ready for capital', 'جهّز مشروعك للتمويل')}</h1>
-          <p className="lead">{t('Bunyan Build prepares the developer for the offering and connects them with licensed financial institutions. After the offering, investors follow the project stage by stage in the Bunyan app.', 'بنيان بيلد يجهّز المطور للطرح ويربطه بالمؤسسات المالية المرخصة. بعد الطرح، يتابع المستثمرون المشروع مرحلة بمرحلة عبر تطبيق بنيان.')}</p>
+          <h1 className="h-display">{t('Get your project ready for an offering', 'جهّز مشروعك للطرح')}</h1>
+          <p className="lead">{t('Bunyan Build prepares your project file to Real Estate Contributions requirements and lets you share it with the licensed institutions you choose. After close, construction stages are documented on a record the institution can see.', 'بنيان بيلد يجهّز ملف مشروعك وفق متطلبات المساهمات العقارية، ويتيح لك مشاركته مع المؤسسات المرخّصة التي تختارها. وبعد الإغلاق، تُوثَّق مراحل البناء في سجل تطّلع عليه المؤسسة.')}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><PrepareBtn cls="btn btn-accent btn-lg" /></div>
         </div>
         <NajdiMotif stroke="var(--sand-500)" wall="var(--ink-700)" tower="var(--ink-900)" accent="var(--sand-500)" style={{ maxWidth: 640, marginInline: 'auto' }} />
@@ -66,16 +43,12 @@ function Build() {
 
     <section className="sec">
       <div className="wrap">
-        <div className="sec-head"><span className="label">{t('What you get', 'وش تحصل')}</span><h2 className="h-1">{t('One complete file, one review, a shorter path to close', 'ملف واحد مكتمل، ومراجعة واحدة، وطريق أقصر للإغلاق')}</h2></div>
+        <div className="sec-head"><span className="label">{t('What you get', 'وش تحصل')}</span><h2 className="h-1">{t('One complete file for institutional review', 'ملف واحد مكتمل للمراجعة المؤسسية')}</h2></div>
         <div className="split">
           <div><h3 className="h-3" style={{ marginBottom: 16 }}>{t('Developers', 'المطورون')}</h3>
             <Checklist items={[t('A guided checklist that tells you which document is needed and why.', 'قائمة واضحة تقول لك وش المستند المطلوب وليش.'), t('A readiness score with the gaps to close before review.', 'درجة جاهزية توضّح النواقص قبل المراجعة.'), t('One data room shared with the institutions you choose.', 'غرفة بيانات وحدة تشاركها مع المؤسسات اللي تختارها.'), t('Clear status at every stage, with the next step named.', 'حالة واضحة لكل مرحلة والخطوة الجاية محددة.')]} /></div>
           <div><h3 className="h-3" style={{ marginBottom: 16 }}>{t('Licensed institutions', 'المؤسسات المرخصة')}</h3>
             <Checklist items={[t('Prepared files in one structure, easy to compare.', 'ملفات مجهّزة بهيكل واحد وسهلة المقارنة.'), t('Valuation and permits checked before you open the file.', 'التقييم والتراخيص متحقق منها قبل ما تفتح الملف.'), t('Questions, answers and Shariah notes in one place.', 'الأسئلة والأجوبة والملاحظات الشرعية في مكان واحد.'), t('Floor-by-floor approvals after close.', 'اعتمادات طابق بطابق بعد الإغلاق.')]} /></div>
-        </div>
-        <div className="card" style={{ padding: 24, marginTop: 40 }}>
-          <span className="label" style={{ display: 'block', marginBottom: 20 }}>{t('Time to close', 'مدة الإغلاق')}</span>
-          <Timeline />
         </div>
       </div>
     </section>
@@ -96,9 +69,9 @@ function Build() {
 
     <section className="sec band-sand">
       <div className="wrap split">
-        <div className="sec-head"><span className="label">{t('After the raise', 'بعد الطرح')}</span><h2 className="h-1">{t('Funds are released floor by floor', 'المبالغ تُصرف طابق بطابق')}</h2>
-          <p className="lead">{t('Each floor needs an inspector report, a Shariah approval and a financial approval before its amount is released.', 'كل طابق يحتاج تقرير معاين واعتماد شرعي واعتماد مالي قبل صرف مبلغه.')}</p></div>
-        <div className="card" style={{ padding: 20 }}><FloorLedger p={PROJECTS[0]} openFirst /></div>
+        <div className="sec-head"><span className="label">{t('After close', 'بعد الإغلاق')}</span><h2 className="h-1">{t('After close: each release is tied to a floor\'s sign-off', 'بعد الإغلاق: الصرف مرتبط باعتماد كل طابق')}</h2>
+          <p className="lead">{t('Each floor needs an inspector report, a Shariah approval and a financial approval before its amount is released. Release is made from the escrow account under the offering terms.', 'كل طابق يحتاج تقرير معاين واعتماد شرعي واعتماد مالي قبل صرف مبلغه، ويتم الصرف من حساب الضمان وفق شروط الطرح.')}</p></div>
+        <div className="card" style={{ padding: 20 }}><FloorLedger p={PROJECTS[0]} openFirst /><DemoNote /></div>
       </div>
     </section>
 

@@ -1,11 +1,27 @@
 """Exercise the built site through Netlify Dev; requires Python Playwright + Chromium."""
-import os,json
+import os,json,re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 base=os.environ.get('BUNYAN_TEST_URL','http://127.0.0.1:8888')
 out=Path('artifacts');out.mkdir(exist_ok=True)
 errors=[];failed=[];checks=0
-routes=['','projects','build','institutions','brokers','about','privacy','apply/institution','apply/broker','app/sign-in/investor','build/sign-in/developer','build/sign-in/partner','app/sign-in/inspector','app/sign-in/shariah','app/sign-in/admin','app/projects/najd-horizon','app/projects/khobar-marina','app/portfolio','app/invest/khobar-marina','build/app/developer','build/app/partner','app/home/inspector','app/home/shariah','app/home/admin']
+public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','app/sign-in/investor','build/sign-in/developer','build/sign-in/partner','app/sign-in/inspector','app/sign-in/shariah','app/sign-in/admin']
+demo_routes=['projects','app/projects/diriyah-courtyard','app/projects/najd-horizon','app/projects/khobar-marina','app/portfolio','app/invest/khobar-marina','build/app/developer','build/app/partner','app/home/inspector','app/home/shariah','app/home/admin']
+retired_routes=['apply/investor','apply/unknown']
+prohibited=re.compile(r'نموّل|تمويل|نربط رأس المال|سجّل كمستثمر|محفظتك|محفظة المستثمر|مطابقة|ستيلار|توكن|ترميز|بلوكتشين|\b(fund|funding|finance|matching|stellar|tokens?|tokenization|blockchain|invest)\b|connecting capital|register as an investor|subscribe now|your portfolio|investor portfolio',re.I)
+public_demo_link=re.compile(r'^#/[^/]+/(?:projects(?:/|$)|app/(?:projects|portfolio|invest)(?:/|$))')
+copy={
+ 'en': {
+  'disclaimer':'Bunyan is a technology provider. It does not offer securities, arrange offerings, receive or hold investor funds, or give investment advice. Regulated activities are carried out by institutions licensed by the Capital Market Authority.',
+  'meta':"Bunyan is a Saudi technology platform that prepares developers' projects to Real Estate Contributions requirements and gives CMA-licensed institutions complete files and post-close monitoring tools.",
+  'banner':'Product demo for institutions. Data and names are fictitious, and this is not an offer or an invitation to invest. In live use, this screen carries the name of the licensed institution making the offering.',
+ },
+ 'ar': {
+  'disclaimer':'بنيان مزوّد تقنية. لا يطرح أوراقًا مالية، ولا يرتّب الطروحات، ولا يستلم أموال المستثمرين أو يحتفظ بها، ولا يقدّم مشورة استثمارية. تتم الأنشطة المنظّمة عبر مؤسسات سوق مالية مرخّصة من هيئة السوق المالية.',
+  'meta':'بنيان منصة تقنية سعودية تجهّز مشاريع المطوّرين العقاريين وفق متطلبات المساهمات العقارية، وتوفّر للمؤسسات المالية المرخّصة ملفات مكتملة وأدوات متابعة بعد الإغلاق.',
+  'banner':'نموذج توضيحي لمنتج المؤسسات. بيانات وأسماء غير حقيقية، ولا يمثّل عرضًا أو دعوة للاستثمار. في الاستخدام الفعلي تظهر هذه الواجهة باسم المؤسسة المرخّصة الطارحة.',
+ },
+}
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  page=browser.new_page()
@@ -13,7 +29,7 @@ with sync_playwright() as p:
  for width in [1440,390]:
   page.set_viewport_size({'width':width,'height':900})
   for lang in ['en','ar']:
-   for route in routes:
+   for route in public_routes + demo_routes + retired_routes:
     page.goto(f'{base}/#/{lang}'+('/'+route if route else ''));page.wait_for_timeout(90)
     checks+=1
     try:
@@ -22,6 +38,23 @@ with sync_playwright() as p:
      assert page.locator('html').get_attribute('dir')==('rtl' if lang=='ar' else 'ltr'),'direction'
      over=page.evaluate('document.documentElement.scrollWidth-innerWidth')
      assert over<=1,f'horizontal overflow {over}px'
+     expect(page.locator('footer .disclaimer')).to_have_text(copy[lang]['disclaimer'])
+     for selector in ['meta[name="description"]','meta[property="og:description"]']:
+      expect(page.locator(selector)).to_have_attribute('content',copy[lang]['meta'])
+     if route in demo_routes + retired_routes:
+      expect(page).to_have_url(f'{base}/#/{lang}/institutions')
+      assert page.locator('.demo-banner').count()==0,'demo rendered before sign-in'
+     public_copy=page.locator('body').inner_text()
+     public_copy=public_copy.replace(copy[lang]['banner'],'')
+     attributes=page.locator('[alt],[title],[aria-label],meta[content]').evaluate_all(
+      """els => els.map(el => ['alt', 'title', 'aria-label', 'content'].map(name => el.getAttribute(name) || '').join(' '))""")
+     hit=prohibited.search(public_copy+'\n'+'\n'.join(attributes))
+     assert not hit,f'prohibited public copy: {hit.group() if hit else ""}'
+     links=page.locator('a[href]').evaluate_all("els => els.map(el => el.getAttribute('href'))")
+     assert not any(public_demo_link.search(url) for url in links),'public demo link'
+     assert page.locator('#f-ticket,#f-interest,#amt').count()==0,'public investment field'
+     if route=='build':
+      assert not re.search(r'(?:~|≈)\s*(?:60|20|٦٠|٢٠)|Time to close|مدة الإغلاق',public_copy),'closing-time comparison'
     except AssertionError as e:failed.append(f'{width} {lang}/{route}: {e}')
    if width==390:
     page.goto(f'{base}/#/{lang}');page.get_by_role('button',name='Menu' if lang=='en' else 'القائمة',exact=True).click();assert page.locator('.drawer').is_visible();page.locator('.drawer a').first.click();expect(page.locator('.drawer')).to_have_count(0);checks+=1
@@ -37,18 +70,65 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Sign in',exact=True).click();assert page.get_by_role('dialog').is_visible()
  page.keyboard.press('Shift+Tab');assert page.get_by_role('dialog').evaluate('(d)=>d.contains(document.activeElement)')
  page.keyboard.press('Escape');expect(page.get_by_role('dialog')).to_have_count(0)
- page.locator('#interest').scroll_into_view_if_needed();page.get_by_role('button',name='Submit',exact=True).click();assert page.locator('.ferr').count()>=4
- form=page.locator('#interest form')
- form.locator('#f-name').fill('Bunyan automated test');form.locator('#f-email').fill('qa@example.com')
- form.get_by_role('button',name='SAR 500–10K',exact=True).click();form.get_by_role('button',name='Fractional share in a project',exact=True).click();form.locator('input[type=checkbox]').check()
+ page.locator('.doors').get_by_role('link',name='How contributions work',exact=True).click()
+ expect(page.locator('#interest')).to_be_in_viewport()
+ expect(page.locator('#interest form')).to_have_count(0)
+ expect(page.locator('#interest a')).to_have_attribute('href','https://cma.gov.sa')
+ expect(page.get_by_role('link',name='Submit your project',exact=True)).to_have_attribute('href','#/en/build')
+ page.goto(f'{base}/#/en/apply/institution')
+ page.get_by_role('button',name='Submit',exact=True).click();assert page.locator('.ferr').count()>=4
+ form=page.locator('main form')
+ for key,value in {'org':'Bunyan QA Example','licence':'QA-1234','name':'Bunyan automated test','title':'QA','email':'qa@example.com','mobile':'0501234567'}.items():
+  form.locator(f'#f-{key}').fill(value)
+ form.locator('input[type=checkbox]').check()
  with page.expect_response(lambda r:r.url.endswith('/api/leads')) as response: form.get_by_role('button',name='Submit',exact=True).click()
  assert response.value.status==201,f'Lead endpoint: {response.value.status} {response.value.text()}'
  expect(page.get_by_text('Your interest request has been created',exact=True)).to_be_visible()
- assert page.evaluate("localStorage.getItem('bunyan.leads')") is None
- checks+=4
- # Existing project filters and stage disclosure remain functional.
- page.goto(f'{base}/#/en/projects');page.get_by_role('button',name='In construction',exact=True).click();expect(page.locator('.pcard')).to_have_count(2)
- page.goto(f'{base}/#/en/build');page.locator('.track .floor').filter(has_text='Design and cost plan').click();expect(page.get_by_text('Drawings, bill of quantities and contractor.',exact=True)).to_be_visible();checks+=2
+ checks+=7
+
+ for lang in ['en','ar']:
+  demo=browser.new_page(viewport={'width':390,'height':900})
+  demo.on('pageerror',lambda e:errors.append(str(e)))
+  demo.goto(f'{base}/#/{lang}/institutions')
+  demo.get_by_role('button',name='Sign in' if lang=='en' else 'تسجيل الدخول',exact=True).click()
+  demo.get_by_role('button',name=re.compile('Institution product demo' if lang=='en' else 'نموذج توضيحي لمنتج المؤسسات')).click()
+  demo.get_by_role('button',name='Enter demo workspace' if lang=='en' else 'ادخل مساحة العمل التجريبية',exact=True).click()
+  expect(demo).to_have_url(f'{base}/#/{lang}/projects')
+  for route in demo_routes:
+   demo.goto(f'{base}/#/{lang}/{route}')
+   expect(demo).to_have_url(f'{base}/#/{lang}/{route}')
+   expect(demo.locator('.demo-banner')).to_have_text(copy[lang]['banner'])
+   assert demo.evaluate('document.documentElement.scrollWidth-innerWidth')<=1, f'demo overflow: {lang}/{route}'
+   checks+=1
+  if lang=='en':
+   demo.goto(f'{base}/#/en/app/projects/khobar-marina')
+   demo.get_by_role('link',name='Subscribe with the institution',exact=True).first.click()
+   expect(demo).to_have_url(f'{base}/#/en/app/invest/khobar-marina')
+   demo.get_by_role('button',name='Continue',exact=True).click()
+   demo.get_by_role('button',name=re.compile('Licensed institution A')).click()
+   demo.get_by_role('button',name='Continue',exact=True).click()
+   demo.get_by_role('button',name='Use example identity',exact=True).click()
+   expect(demo.get_by_role('button',name='Continue',exact=True)).to_be_enabled()
+   demo.get_by_role('button',name='Continue',exact=True).click()
+   for checkbox in demo.get_by_role('checkbox').all(): checkbox.check()
+   demo.get_by_role('button',name='Continue',exact=True).click()
+   expect(demo.get_by_text('This is a simulated subscription. Do not send money.',exact=True)).to_be_visible()
+   expect(demo.get_by_text('IBAN',exact=True)).to_have_count(0)
+   demo.get_by_role('button',name='Simulate subscription',exact=True).click()
+   demo.get_by_role('link',name='Open example investor view',exact=True).click()
+   expect(demo.get_by_role('heading',name='Example investor view (institution-branded)')).to_be_visible()
+   checks+=1
+  demo.goto(f'{base}/#/{lang}/projects')
+  demo.get_by_role('button',name='In construction' if lang=='en' else 'قيد التنفيذ',exact=True).click()
+  expect(demo.locator('.pcard')).to_have_count(2)
+  demo.evaluate('window.scrollTo(0, document.body.scrollHeight)')
+  expect(demo.locator('.demo-banner')).to_be_in_viewport()
+  demo.get_by_role('link',name='Sign out' if lang=='en' else 'خروج',exact=True).click()
+  demo.goto(f'{base}/#/{lang}/app/portfolio')
+  expect(demo).to_have_url(f'{base}/#/{lang}/institutions')
+  demo.close()
+  checks+=4
+ page.goto(f'{base}/#/en/build');page.locator('.track .floor').filter(has_text='Design and cost plan').click();expect(page.get_by_text('Drawings, bill of quantities and contractor.',exact=True)).to_be_visible();checks+=1
  browser.close()
 report={'checks':checks,'failures':failed,'browser_errors':errors}
 (out/'validation.json').write_text(json.dumps(report,indent=2))

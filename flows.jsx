@@ -9,17 +9,17 @@ window.DocCtx = DocCtx;
 
 const DOCS = {
   memo: { icon: 'file-text', en: 'Offering memorandum', ar: 'نشرة الطرح', by: (p) => [p.partnerEn, p.partnerAr] },
-  valuation: { icon: 'file-check', en: 'Valuation report', ar: 'تقرير التقييم', by: () => ['Taqeem-accredited valuer', 'مقيّم معتمد من تقييم'] },
-  shariah: { icon: 'shield-check', en: 'Shariah structure', ar: 'الهيكل الشرعي', by: () => ['Amanx', 'أمانكس'] },
+  valuation: { icon: 'file-check', en: 'Valuation report', ar: 'تقرير التقييم', by: () => ['Accredited valuer (example)', 'مقيّم معتمد (مثال)'] },
+  shariah: { icon: 'shield-check', en: 'Shariah structure', ar: 'الهيكل الشرعي', by: () => ['Shariah advisor (example)', 'المستشار الشرعي (مثال)'] },
   inspection: { icon: 'hard-hat', en: 'Inspector report', ar: 'تقرير المعاين', by: () => ['Certified inspector', 'معاين معتمد'] },
-  shariahApproval: { icon: 'shield-check', en: 'Shariah approval', ar: 'الاعتماد الشرعي', by: () => ['Shariah advisor, Amanx', 'المستشار الشرعي، أمانكس'] },
+  shariahApproval: { icon: 'shield-check', en: 'Shariah approval', ar: 'الاعتماد الشرعي', by: () => ['Shariah advisor (example)', 'المستشار الشرعي (مثال)'] },
   financialApproval: { icon: 'landmark', en: 'Financial approval', ar: 'الاعتماد المالي', by: (p) => [p.partnerEn, p.partnerAr] },
 };
 function docRows(k, p, t, floor) {
   const fl = floor ? t('Floor ' + floor, 'الطابق ' + arNum(floor)) : '';
   const amt = floor ? 'SAR ' + ledgerFor(p)[floor - 1].tranche.toLocaleString('en') : '';
   return {
-    memo: [[t('Project', 'المشروع'), t(p.en, p.ar)], [t('Offered by', 'الجهة الطارحة'), t(p.partnerEn, p.partnerAr)], [t('Offering size', 'حجم الطرح'), 'SAR ' + p.size], [t('Minimum subscription', 'الحد الأدنى للمساهمة'), 'SAR 500'], [t('Use of funds', 'استخدام المبالغ'), t('Construction of ' + p.floors + ' floors, released floor by floor after approval', 'إنشاء ' + arNum(p.floors) + ' طوابق، تُصرف طابقًا بطابق بعد الاعتماد')], [t('Returns', 'العوائد'), t('Expected, not guaranteed. Capital is at risk.', 'متوقعة وغير مضمونة، ورأس المال معرّض للمخاطر.')]],
+    memo: [[t('Project', 'المشروع'), t(p.en, p.ar)], [t('Offered by', 'الجهة الطارحة'), t(p.partnerEn, p.partnerAr)], [t('Offering size', 'حجم الطرح'), 'SAR ' + p.size], [t('Minimum subscription', 'الحد الأدنى للمساهمة'), t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')], [t('Use of funds', 'استخدام المبالغ'), t('Construction of ' + p.floors + ' floors, released floor by floor after approval', 'إنشاء ' + arNum(p.floors) + ' طوابق، تُصرف طابقًا بطابق بعد الاعتماد')], [t('Returns', 'العوائد'), t('Expected, not guaranteed. Capital is at risk.', 'متوقعة وغير مضمونة، ورأس المال معرّض للمخاطر.')]],
     valuation: [[t('Asset', 'الأصل'), t(p.en, p.ar)], [t('Method', 'المنهجية'), t('Residual method and comparable sales', 'الطريقة المتبقية والمقارنة بالمبيعات')], [t('Valuation date', 'تاريخ التقييم'), '2026-08-14'], [t('Market value on completion', 'القيمة السوقية عند الاكتمال'), 'SAR ' + Math.round(parseInt(p.size.replace(/,/g, '')) * 1.32).toLocaleString('en')]],
     shariah: [[t('Structure', 'الهيكل'), t('Musharakah within a Real Estate Contribution', 'مشاركة ضمن مساهمة عقارية')], [t('Decision', 'القرار'), t('Compliant, subject to the conditions below', 'متوافق، وفق الضوابط أدناه')], [t('Conditions', 'الضوابط'), t('No interest-bearing debt. Profit shared by agreed ratio. Losses by capital share.', 'لا ديون ربوية. الربح بنسبة متفق عليها. الخسارة بقدر الحصة.')]],
     inspection: [[t('Milestone', 'المرحلة'), fl], [t('Site visit', 'زيارة الموقع'), ledgerFor(p)[(floor || 1) - 1].date], [t('Findings', 'النتيجة'), t('Structure complete and matches approved drawings', 'الهيكل مكتمل ومطابق للمخططات المعتمدة')], [t('Attachments', 'المرفقات'), t('24 site photos, checklist', '٢٤ صورة من الموقع، قائمة التحقق')]],
@@ -69,15 +69,15 @@ function Invest({ id }) {
   const [step, setStep] = React.useState(0);
   const [amt, setAmt] = React.useState('5000'); const n = parseInt(amt) || 0;
   const [inst, setInst] = React.useState(p.inst.length === 1 ? p.inst[0] : null);
-  const [nid, setNid] = React.useState(''); const [naf, setNaf] = React.useState('idle'); const [code] = React.useState(10 + Math.floor(Math.random() * 89));
+  const [naf, setNaf] = React.useState('idle'); const [code] = React.useState(10 + Math.floor(Math.random() * 89));
   const [ack, setAck] = React.useState({}); const [ref, setRef] = React.useState(null);
-  React.useEffect(() => { if (naf === 'wait') { const x = setTimeout(() => { setNaf('ok'); Session.set('investor'); }, 2400); return () => clearTimeout(x); } }, [naf]);
+  React.useEffect(() => { if (naf === 'wait') { const x = setTimeout(() => setNaf('ok'), 2400); return () => clearTimeout(x); } }, [naf]);
   const I = inst ? INSTITUTIONS[inst] : null;
-  const steps = [['Amount', 'المبلغ'], ['Licensed institution', 'المؤسسة المرخصة'], ['Nafath', 'نفاذ'], ['Risk and Shariah', 'المخاطر والهيكل الشرعي'], ['Confirm', 'التأكيد'], ['Done', 'تم']];
+  const steps = [['Amount', 'المبلغ'], ['Licensed institution', 'المؤسسة المرخصة'], ['Demo identity check', 'تحقق تجريبي من الهوية'], ['Risk and Shariah', 'المخاطر والهيكل الشرعي'], ['Confirm', 'التأكيد'], ['Done', 'تم']];
   const can = [n >= 500, !!inst, naf === 'ok', ack.a && ack.b && ack.c, true][step];
   const confirm = () => { const r = 'SUB-' + Date.now().toString(36).toUpperCase().slice(-6); setRef(r); const all = extraHoldings().filter((x) => x.id !== p.id); all.push({ id: p.id, n, ref: r, inst, at: new Date().toISOString().slice(0, 10) }); localStorage.setItem('bunyan.holdings', JSON.stringify(all)); setStep(5); };
   const row = (k, v, mono) => <div key={k} className="ev-row" style={{ paddingBlock: 8, borderBottom: '1px solid var(--line)' }}><span className="muted small">{k}</span><span className={mono ? 'mono' : ''} style={{ textAlign: 'end' }}>{v}</span></div>;
-  return <><AppBar product="app" />
+  return <><AppBar product="app" demo />
     <main className="wrap" style={{ paddingBlock: 28, maxWidth: 720 }}>
       <a className="crumb" href={h('app/projects/' + p.id)}><Icon name="arrow-left" size={16} flip />{t(p.en, p.ar)}</a>
       <div className="card" style={{ marginTop: 16, padding: 24, display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -87,12 +87,12 @@ function Invest({ id }) {
         </div>
         <Stepper steps={steps} at={step} />
         {step === 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="field"><label htmlFor="amt">{t('Amount (SAR)', 'المبلغ (ريال)')}</label><input id="amt" className={'inp mono' + (n < 500 ? ' err' : '')} dir="ltr" inputMode="numeric" style={{ fontSize: 22, height: 56, textAlign: l === 'ar' ? 'right' : 'left' }} value={Number(amt || 0).toLocaleString('en')} onChange={(e) => setAmt(e.target.value.replace(/\D/g, ''))} />{n < 500 ? <span className="ferr">{t('Minimum SAR 500', 'الحد الأدنى ٥٠٠ ريال')}</span> : <span className="small muted">{t('Minimum SAR 500', 'الحد الأدنى ٥٠٠ ريال')}</span>}</div>
+          <div className="field"><label htmlFor="amt">{t('Amount (SAR)', 'المبلغ (ريال)')}</label><input id="amt" className={'inp mono' + (n < 500 ? ' err' : '')} dir="ltr" inputMode="numeric" style={{ fontSize: 22, height: 56, textAlign: l === 'ar' ? 'right' : 'left' }} value={Number(amt || 0).toLocaleString('en')} onChange={(e) => setAmt(e.target.value.replace(/\D/g, ''))} />{n < 500 ? <span className="ferr">{t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')}</span> : <span className="small muted">{t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')}</span>}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['500', '5000', '25000', '100000'].map((v) => <button key={v} className={'btn ' + (amt === v ? 'btn-ink' : 'btn-secondary')} style={{ height: 36 }} onClick={() => setAmt(v)}><span className="mono">{Number(v).toLocaleString('en')}</span></button>)}</div>
-          <div className="band-sand small" style={{ padding: 14, borderRadius: 'var(--radius-md)' }}>{t('Your money is released to the developer floor by floor, only after each floor is approved.', 'مبلغك يُصرف للمطور طابق بطابق، وبعد اعتماد كل طابق فقط.')}</div>
+          <div className="band-sand small" style={{ padding: 14, borderRadius: 'var(--radius-md)' }}>{t('In this example, amounts are released from escrow under the offering terms after each floor is approved.', 'في هذا المثال، تُصرف المبالغ من حساب الضمان وفق شروط الطرح بعد اعتماد كل طابق.')}</div>
         </div>}
         {step === 1 && <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <p className="small muted">{t('Choose the CMA-licensed institution you subscribe through. It holds your subscription and your funds.', 'اختر مؤسسة السوق المالية المرخصة اللي تساهم عن طريقها. هي اللي تستلم مساهمتك وأموالك.')}</p>
+          <p className="small muted">{t('Choose an example institution for this simulated subscription.', 'اختر مؤسسة توضيحية لهذا الاشتراك التجريبي.')}</p>
           {p.inst.map((k) => <button key={k} className="role" style={inst === k ? { borderColor: 'var(--teal-600)', background: 'var(--teal-50)' } : null} onClick={() => setInst(k)}>
             <span className="ri"><Icon name="landmark" /></span>
             <span><span style={{ display: 'block', fontWeight: 600 }}>{t(INSTITUTIONS[k].en, INSTITUTIONS[k].ar)}</span><span className="small muted">{t('Capital market institution licensed by the CMA', 'مؤسسة سوق مالية مرخصة من هيئة السوق المالية')}</span></span>
@@ -101,36 +101,35 @@ function Invest({ id }) {
         </div>}
         {step === 2 && <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {naf === 'idle' ? <>
-            <div className="field"><label htmlFor="nid">{t('National ID or Iqama number', 'رقم الهوية الوطنية أو الإقامة')}</label><input id="nid" className="inp mono" dir="ltr" inputMode="numeric" maxLength={10} placeholder="1XXXXXXXXX" value={nid} onChange={(e) => setNid(e.target.value.replace(/\D/g, ''))} /></div>
-            <button className="btn btn-primary btn-lg" disabled={nid.length !== 10} onClick={() => setNaf('wait')}><Icon name="fingerprint" />{t('Verify with Nafath', 'التحقق عبر نفاذ')}</button>
+            <button className="btn btn-primary btn-lg" onClick={() => setNaf('wait')}><Icon name="fingerprint" />{t('Use example identity', 'استخدم هوية تجريبية')}</button>
           </> : <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', textAlign: 'center' }}>
-            <p className="muted">{t('Open the Nafath app and choose this number', 'افتح تطبيق نفاذ واختر هذا الرقم')}</p>
+            <p className="muted">{t('Example verification number', 'رقم التحقق التجريبي')}</p>
             <div style={{ width: 96, height: 96, borderRadius: 'var(--radius-lg)', border: '2px solid ' + (naf === 'ok' ? 'var(--teal-600)' : 'var(--sand-500)'), display: 'grid', placeItems: 'center', fontSize: 40, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{code}</div>
-            <span className={'badge ' + (naf === 'ok' ? 'b-success' : 'b-pending')}>{naf === 'ok' ? t('Verified', 'تم التحقق') : t('Waiting for Nafath', 'بانتظار نفاذ')}</span>
+            <span className={'badge ' + (naf === 'ok' ? 'b-success' : 'b-pending')}>{naf === 'ok' ? t('Verified', 'تم التحقق') : t('Simulating verification', 'جارٍ محاكاة التحقق')}</span>
           </div>}
         </div>}
         {step === 3 && <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Risk notice', 'إشعار المخاطر')}</b><p className="small muted">{t('Real estate development carries risk. Construction can be delayed or cost more than planned, and the value of the project can fall. Returns are expected, not guaranteed, and you may lose part or all of your capital.', 'التطوير العقاري فيه مخاطر. ممكن يتأخر البناء أو تزيد التكلفة، وممكن تنخفض قيمة المشروع. العوائد متوقعة وغير مضمونة، وممكن تخسر جزء من رأس مالك أو كله.')}</p></div>
-          <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Shariah structure', 'الهيكل الشرعي')}</b><p className="small muted">{t('Musharakah within a Real Estate Contribution, reviewed by Amanx. No interest-bearing debt. Profit is shared by an agreed ratio and losses by capital share.', 'مشاركة ضمن مساهمة عقارية، راجعتها أمانكس. لا ديون ربوية. الربح بنسبة متفق عليها، والخسارة بقدر الحصة.')}</p></div>
+          <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Shariah structure', 'الهيكل الشرعي')}</b><p className="small muted">{t('Musharakah within a Real Estate Contribution, reviewed by the example Shariah advisor. No interest-bearing debt. Profit is shared by an agreed ratio and losses by capital share.', 'مشاركة ضمن مساهمة عقارية، راجعها المستشار الشرعي (مثال). لا ديون ربوية. الربح بنسبة متفق عليها، والخسارة بقدر الحصة.')}</p></div>
           <DocList p={{ ...p, partnerEn: I.en, partnerAr: I.ar }} keys={['memo', 'shariah']} />
           <label className="chk"><input type="checkbox" checked={!!ack.a} onChange={(e) => setAck({ ...ack, a: e.target.checked })} /><span>{t('I have read the offering memorandum and the risk notice.', 'قرأت نشرة الطرح وإشعار المخاطر.')}</span></label>
           <label className="chk"><input type="checkbox" checked={!!ack.b} onChange={(e) => setAck({ ...ack, b: e.target.checked })} /><span>{t('I understand returns are not guaranteed.', 'أدرك أن العوائد غير مضمونة.')}</span></label>
-          <label className="chk"><input type="checkbox" checked={!!ack.c} onChange={(e) => setAck({ ...ack, c: e.target.checked })} /><span>{t('I agree that Bunyan shares my details with the institution to process this subscription, under the PDPL.', 'أوافق على مشاركة بياناتي مع المؤسسة لمعالجة المساهمة، وفق نظام حماية البيانات الشخصية.')}</span></label>
+          <label className="chk"><input type="checkbox" checked={!!ack.c} onChange={(e) => setAck({ ...ack, c: e.target.checked })} /><span>{t('I understand this example uses fictional data and sends no subscription to an institution.', 'أدرك أن هذا المثال يستخدم بيانات وهمية ولا يرسل أي اشتراك إلى مؤسسة.')}</span></label>
         </div>}
         {step === 4 && <div>
-          {row(t('Project', 'المشروع'), t(p.en, p.ar))}{row(t('Amount', 'المبلغ'), 'SAR ' + n.toLocaleString('en'), true)}{row(t('Institution', 'المؤسسة'), t(I.en, I.ar))}{row(t('Pay to', 'الدفع إلى'), t(I.en + ', project account', I.ar + '، حساب المشروع'))}{row('IBAN', 'SA03 8000 0000 6080 1016 7519', true)}
-          <p className="small muted" style={{ marginTop: 12 }}>{t('Bunyan does not receive or hold investor funds. You pay the institution directly.', 'بنيان لا يستلم أموال المستثمرين ولا يحتفظ بها. الدفع مباشرة للمؤسسة.')}</p>
+          {row(t('Project', 'المشروع'), t(p.en, p.ar))}{row(t('Amount', 'المبلغ'), 'SAR ' + n.toLocaleString('en'), true)}{row(t('Institution', 'المؤسسة'), t(I.en, I.ar))}
+          <p className="small muted" style={{ marginTop: 12 }}>{t('This is a simulated subscription. Do not send money.', 'هذا اشتراك تجريبي. لا ترسل أي أموال.')}</p>
         </div>}
         {step === 5 && <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <span className="badge b-success" style={{ alignSelf: 'flex-start' }}>{t('Subscription submitted', 'تم إرسال طلب المساهمة')}</span>
+          <span className="badge b-success" style={{ alignSelf: 'flex-start' }}>{t('Demo subscription recorded', 'تم تسجيل الاشتراك التجريبي')}</span>
           <h2 className="h-2">{t('SAR ' + n.toLocaleString('en') + ' in ' + p.en, n.toLocaleString('en') + ' ريال في ' + p.ar)}</h2>
           <div className="ev-row card" style={{ padding: 14 }}><span className="muted small">{t('Reference', 'الرقم المرجعي')}</span><span className="mono">{ref}</span></div>
-          <div className="list">{[[1, 'Subscription submitted', 'تم إرسال طلب المساهمة'], [0, 'Payment received by the institution', 'استلام المؤسسة للمبلغ'], [0, 'Allocation confirmed', 'تأكيد التخصيص'], [0, 'Certificates issued in your name', 'إصدار الشهادات باسمك']].map(([on, en, ar], i) => <div key={i}><Icon name={on ? 'circle-check' : 'circle'} style={{ color: on ? 'var(--teal-600)' : 'var(--slate-300)' }} /><span>{t(en, ar)}</span></div>)}</div>
-          <a className="btn btn-primary btn-lg" href={h('app/portfolio')}>{t('Go to my portfolio', 'روح لمحفظتي')}</a>
+          <div className="list">{[[1, 'Demo subscription recorded', 'تم تسجيل الاشتراك التجريبي'], [0, 'Payment received by the institution', 'استلام المؤسسة للمبلغ'], [0, 'Allocation confirmed', 'تأكيد التخصيص'], [0, 'Certificates issued in your name', 'إصدار الشهادات باسمك']].map(([on, en, ar], i) => <div key={i}><Icon name={on ? 'circle-check' : 'circle'} style={{ color: on ? 'var(--teal-600)' : 'var(--slate-300)' }} /><span>{t(en, ar)}</span></div>)}</div>
+          <a className="btn btn-primary btn-lg" href={h('app/portfolio')}>{t('Open example investor view', 'افتح مثال واجهة المستثمر')}</a>
         </div>}
         {step < 5 && <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
           {step > 0 ? <button className="btn btn-secondary" onClick={() => setStep(step - 1)}>{t('Back', 'رجوع')}</button> : <span></span>}
-          {step < 4 ? <button className="btn btn-primary" disabled={!can} onClick={() => setStep(step + 1)}>{t('Continue', 'التالي')}</button> : <button className="btn btn-accent btn-lg" onClick={confirm}>{t('Confirm subscription', 'تأكيد المساهمة')}</button>}
+          {step < 4 ? <button className="btn btn-primary" disabled={!can} onClick={() => setStep(step + 1)}>{t('Continue', 'التالي')}</button> : <button className="btn btn-accent btn-lg" onClick={confirm}>{t('Simulate subscription', 'محاكاة الاشتراك')}</button>}
         </div>}
       </div>
       <DemoNote />

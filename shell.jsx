@@ -1,8 +1,7 @@
 const NAV = [
-  ['projects', 'Projects', 'المشاريع'], ['build', 'Bunyan Build', 'بنيان بيلد'], ['institutions', 'For institutions', 'للمؤسسات'], ['brokers', 'For brokers', 'للوسطاء'], ['about', 'About', 'عن بنيان'],
+  ['build', 'Bunyan Build', 'بنيان بيلد'], ['institutions', 'For institutions', 'للمؤسسات'], ['brokers', 'For brokers', 'للوسطاء'], ['about', 'About', 'عن بنيان'],
 ];
 const SignInCtx = React.createContext(() => {});
-const LeadCtx = React.createContext(() => {});
 
 function Header({ path }) {
   const t = useT(); const l = useLang(); const h = useHref(); const openSignIn = React.useContext(SignInCtx);
@@ -16,7 +15,7 @@ function Header({ path }) {
       <nav className="nav">{NAV.map(([p, en, ar]) => <a key={p} href={h(p)} aria-current={path[0] === p ? 'page' : undefined} className={path[0] === p ? 'on' : ''}>{t(en, ar)}</a>)}</nav>
       <div className="hdr-end">
         <a className="lang" href={href(other, cur)} lang={other}>{l === 'ar' ? 'English' : 'العربية'}</a>
-        <button className="btn btn-primary btn-signin" onClick={() => openSignIn()}><Icon name="log-in" flip /><span>{t('Sign in', 'تسجيل الدخول')}</span></button>
+        <button className="btn btn-primary btn-signin" aria-label={t('Sign in', 'تسجيل الدخول')} onClick={() => openSignIn()}><Icon name="log-in" flip /><span>{t('Sign in', 'تسجيل الدخول')}</span></button>
         <button className="menu-btn" aria-expanded={menu} aria-label={t('Menu', 'القائمة')} onClick={() => setMenu(!menu)}><Icon name={menu ? 'x' : 'menu'} /></button>
       </div>
     </div>
@@ -24,41 +23,45 @@ function Header({ path }) {
   </header>;
 }
 
-const DISCLAIMER_EN = 'Bunyan provides technology and operating infrastructure. Offering, marketing and arranging of real estate contribution certificates are carried out by CMA-licensed institutions. Bunyan holds no CMA licence.';
-const DISCLAIMER_AR = 'يقدّم بنيان البنية التقنية والتشغيلية. ويتولّى طرح شهادات المساهمة العقارية وتسويقها وترتيبها مؤسساتٌ مرخّصة من هيئة السوق المالية. ولا يحمل بنيان أي ترخيص من هيئة السوق المالية.';
+const DISCLAIMER_EN = 'Bunyan is a technology provider. It does not offer securities, arrange offerings, receive or hold investor funds, or give investment advice. Regulated activities are carried out by institutions licensed by the Capital Market Authority.';
+const DISCLAIMER_AR = 'بنيان مزوّد تقنية. لا يطرح أوراقًا مالية، ولا يرتّب الطروحات، ولا يستلم أموال المستثمرين أو يحتفظ بها، ولا يقدّم مشورة استثمارية. تتم الأنشطة المنظّمة عبر مؤسسات سوق مالية مرخّصة من هيئة السوق المالية.';
+
+function RegulatoryDisclaimer() {
+  const t = useT();
+  return <p>{t(DISCLAIMER_EN, DISCLAIMER_AR)}</p>;
+}
 
 function Footer() {
-  const t = useT(); const h = useHref(); const openLead = React.useContext(LeadCtx);
+  const t = useT(); const h = useHref();
   return <footer className="ftr">
     <div className="parapet paper" style={{ transform: 'scaleY(-1)' }}></div>
     <div className="wrap">
       <div className="ftr-grid">
         <div className="ftr-col" style={{ gap: 16 }}>
           <Logo inverse h={36} />
-          <p style={{ maxWidth: 360 }}>{t('Connecting capital to buildings.', 'نربط رأس المال بالمباني.')}</p>
+          <p style={{ maxWidth: 360 }}>{t('From plan to offering', 'من المخطط إلى الطرح')}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><a href="mailto:info@bunyan.capital" dir="ltr" style={{ alignSelf: 'flex-start' }}>info@bunyan.capital</a><span dir="ltr" style={{ alignSelf: 'flex-start' }}>bunyan.capital</span></div>
         </div>
-        <div className="ftr-col"><span className="label">{t('Platform', 'المنصة')}</span><a href={h('projects')}>{t('Projects', 'المشاريع')}</a><a href={h('build')}>{t('Bunyan Build', 'بنيان بيلد')}</a><a href={h('app/portfolio')}>{t('Investor portfolio', 'محفظة المستثمر')}</a></div>
-        <div className="ftr-col"><span className="label">{t('Work with us', 'تعاون معنا')}</span><a href={h('institutions')}>{t('Licensed institutions', 'المؤسسات المرخّصة')}</a><a href={h('brokers')}>{t('Broker programme', 'برنامج الوسطاء')}</a><a href="#" onClick={(e) => { e.preventDefault(); openLead('investor'); }}>{t('Register investor interest', 'تسجيل اهتمام مستثمر')}</a></div>
+        <div className="ftr-col"><span className="label">{t('Platform', 'المنصة')}</span><a href={h('build')}>{t('Bunyan Build', 'بنيان بيلد')}</a></div>
+        <div className="ftr-col"><span className="label">{t('Work with us', 'تعاون معنا')}</span><a href={h('institutions')}>{t('Licensed institutions', 'المؤسسات المرخّصة')}</a><a href={h('brokers')}>{t('Broker programme', 'برنامج الوسطاء')}</a></div>
         <div className="ftr-col"><span className="label">{t('Bunyan', 'بنيان')}</span><a href={h('about')}>{t('About', 'عن بنيان')}</a><a href={h('privacy')}>{t('Privacy', 'الخصوصية')}</a></div>
       </div>
       <p className="small" style={{ color: 'var(--slate-300)', paddingBottom: 20, maxWidth: 820 }}>{t('Projects are offered as Real Estate Contributions under REGA rules, through institutions licensed by the CMA. Bunyan does not receive or hold investor funds.', 'تُطرح المشاريع عبر المساهمات العقارية وفق أنظمة الهيئة العامة للعقار، ومن خلال مؤسسات مرخّصة من هيئة السوق المالية. لا يستلم بنيان أموال المستثمرين ولا يحتفظ بها.')}</p>
       <div className="disclaimer">
-        <p lang="ar">{DISCLAIMER_AR}</p>
-        <p lang="en">{DISCLAIMER_EN}</p>
+        <RegulatoryDisclaimer />
       </div>
-      <div className="small" style={{ paddingBottom: 28, color: 'var(--slate-500)' }}>© 2026 Bunyan · {t('Returns are not guaranteed.', 'العوائد غير مضمونة.')} · {t('How it is recorded: approvals are written to a digital record on the Stellar network that cannot be edited afterwards.', 'كيف نسجّل: تُحفظ الاعتمادات في سجل رقمي على شبكة ستيلار لا يمكن تعديله لاحقًا.')}</div>
+      <div className="small" style={{ paddingBottom: 28, color: 'var(--slate-500)' }}>© 2026 Bunyan</div>
     </div>
   </footer>;
 }
 
 const ROLES = [
-  { k: 'investor', icon: 'wallet', en: 'Investor', ar: 'مستثمر', dEn: 'Portfolio, subscriptions, milestone updates', dAr: 'المحفظة والاشتراكات وتحديثات المراحل', app: 'app' },
+  { k: 'investor', icon: 'wallet', en: 'Institution product demo', ar: 'نموذج توضيحي لمنتج المؤسسات', dEn: 'Explore example projects and the institution’s investor view', dAr: 'استعرض أمثلة المشاريع وواجهة المستثمر لدى المؤسسة', app: 'app' },
   { k: 'developer', icon: 'building-2', en: 'Developer', ar: 'مطوّر', dEn: 'Prepare your project and readiness file', dAr: 'تجهيز المشروع وملف الجاهزية', app: 'build' },
   { k: 'partner', icon: 'landmark', en: 'Capital partner', ar: 'شريك رأس المال', dEn: 'CMA-licensed institution: deal room and review', dAr: 'مؤسسة مرخّصة: غرفة الصفقات والمراجعة', app: 'build' },
   { k: 'inspector', icon: 'hard-hat', en: 'Certified inspector', ar: 'المعاين المعتمد', dEn: 'Submit and sign milestone evidence', dAr: 'رفع أدلة المراحل وتوقيعها', app: 'app' },
   { k: 'shariah', icon: 'shield-check', en: 'Shariah advisor', ar: 'مستشار شرعي', dEn: 'Review structures and sign milestones', dAr: 'مراجعة الهياكل وتوقيع المراحل', app: 'app' },
-  { k: 'admin', icon: 'key-round', en: 'Admin', ar: 'مشرف', dEn: 'Tranche approvals and platform operations', dAr: 'اعتماد الدفعات وتشغيل المنصة', app: 'app' },
+  { k: 'admin', icon: 'key-round', en: 'Admin', ar: 'مشرف', dEn: 'Track sign-offs and workspace activity', dAr: 'متابعة الاعتمادات ونشاط مساحة العمل', app: 'app' },
 ];
 
 function Sheet({ title, onClose, children }) {
@@ -109,24 +112,9 @@ function RolePicker({ onClose }) {
 }
 
 const LEAD_TYPES = {
-  investor: { en: 'Register investor interest', ar: 'تسجيل اهتمام مستثمر', fields: [['name', 'Full name', 'الاسم الكامل'], ['email', 'Email', 'البريد الإلكتروني', 'email'], ['mobile', 'Mobile (optional)', 'رقم الجوال (اختياري)', 'tel', true], ['ticket', 'Expected investment size', 'حجم الاستثمار المتوقع', 'choice', false, [['500-10k', 'SAR 500–10K', '٥٠٠ – ١٠ آلاف ريال'], ['10k-100k', 'SAR 10K–100K', '١٠ – ١٠٠ ألف ريال'], ['100k-1m', 'SAR 100K–1M', '١٠٠ ألف – مليون ريال'], ['1m+', 'Over SAR 1M', 'أكثر من مليون ريال']]], ['interest', 'What interests you (choose any)', 'وش يهمك (اختر أكثر من خيار)', 'multi', false, [['fractional', 'Fractional share in a project', 'حصة في مشروع (ملكية جزئية)'], ['unit', 'A whole unit: villa or apartment', 'وحدة كاملة: فيلا أو شقة'], ['fund', 'A real estate fund', 'صندوق عقاري']]], ['city', 'City (optional, choose any)', 'المدينة (اختياري، يمكن اختيار أكثر من مدينة)', 'cities', true, [['riyadh', 'Riyadh', 'الرياض'], ['jeddah', 'Jeddah', 'جدة'], ['makkah', 'Makkah', 'مكة المكرمة'], ['madinah', 'Madinah', 'المدينة المنورة'], ['dammam', 'Dammam', 'الدمام'], ['khobar', 'Al Khobar', 'الخبر'], ['dhahran', 'Dhahran', 'الظهران'], ['abha', 'Abha', 'أبها'], ['tabuk', 'Tabuk', 'تبوك'], ['other', 'Other', 'أخرى']]]] },
   institution: { en: 'Partner with Bunyan', ar: 'الشراكة مع بنيان', fields: [['org', 'Institution', 'اسم المؤسسة'], ['licence', 'CMA licence number', 'رقم ترخيص هيئة السوق المالية'], ['name', 'Contact name', 'اسم المسؤول'], ['title', 'Role', 'المنصب'], ['email', 'Work email', 'البريد الإلكتروني للعمل', 'email'], ['mobile', 'Mobile', 'رقم الجوال', 'tel'], ['note', 'Mandate or area of interest', 'مجال الاهتمام', 'area', true]] },
   broker: { en: 'Join the broker programme', ar: 'الانضمام إلى برنامج الوسطاء', fields: [['name', 'Full name', 'الاسم الكامل'], ['fal', 'REGA FAL licence number', 'رقم رخصة فال من الهيئة العامة للعقار'], ['firm', 'Brokerage (optional)', 'المنشأة (اختياري)', 'text', true], ['mobile', 'Mobile', 'رقم الجوال', 'tel'], ['email', 'Email', 'البريد الإلكتروني', 'email'], ['city', 'City', 'المدينة']] },
 };
-
-function MultiSelect({ id, opts, value, onChange }) {
-  const t = useT(); const [open, setOpen] = React.useState(false); const ref = React.useRef();
-  React.useEffect(() => { if (!open) return; const f = (e) => { if (!ref.current.contains(e.target)) setOpen(false); }; const k = (e) => e.key === 'Escape' && setOpen(false); document.addEventListener('mousedown', f); document.addEventListener('keydown', k); return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); }; }, [open]);
-  const toggle = (val) => onChange(value.includes(val) ? value.filter((x) => x !== val) : [...value, val]);
-  return <div className="msel" ref={ref}>
-    <div className={'msel-box' + (open ? ' open' : '')} onClick={() => setOpen(!open)}>
-      {value.length === 0 && <span className="muted">{t('Select cities', 'اختر المدن')}</span>}
-      {value.map((val) => { const o = opts.find((x) => x[0] === val); return <span key={val} className="msel-tag">{t(o[1], o[2])}<button type="button" aria-label={t('Remove ' + o[1], 'إزالة ' + o[2])} onClick={(e) => { e.stopPropagation(); toggle(val); }}><Icon name="x" size={14} /></button></span>; })}
-      <button type="button" id={id} className="msel-trig" aria-haspopup="listbox" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}><Icon name="chevron-down" size={18} /></button>
-    </div>
-    {open && <div className="msel-list" role="listbox" aria-multiselectable="true">{opts.map(([val, en, ar]) => { const sel = value.includes(val); return <button type="button" key={val} role="option" aria-selected={sel} className={'msel-opt' + (sel ? ' on' : '')} onClick={() => toggle(val)}><span className={'chk-box' + (sel ? ' on' : '')} aria-hidden="true"></span>{t(en, ar)}</button>; })}</div>}
-  </div>;
-}
 
 function LeadForm({ type, onDone }) {
   const t = useT(); const l = useLang(); const h = useHref(); const cfg = LEAD_TYPES[type];
@@ -135,7 +123,7 @@ function LeadForm({ type, onDone }) {
   const [website, setWebsite] = React.useState('');
   const submit = async (e) => {
     e.preventDefault(); const er = {};
-    cfg.fields.forEach(([k, , , ty, opt]) => { const raw = v[k]; const x = Array.isArray(raw) ? raw.join(',') : (raw || '').trim(); if (!opt && !x) er[k] = t('Required', 'مطلوب'); else if (ty === 'email' && x && !/^\S+@\S+\.\S+$/.test(x)) er[k] = t('Enter a valid email', 'أدخل بريدًا صحيحًا'); });
+    cfg.fields.forEach(([k, , , ty, opt]) => { const x = (v[k] || '').trim(); if (!opt && !x) er[k] = t('Required', 'مطلوب'); else if (ty === 'email' && x && !/^\S+@\S+\.\S+$/.test(x)) er[k] = t('Enter a valid email', 'أدخل بريدًا صحيحًا'); });
     if (!consent) er.consent = t('Consent is required to submit', 'الموافقة مطلوبة للإرسال');
     setErr(er); if (Object.keys(er).length) return;
     if (sending) return;
@@ -158,11 +146,9 @@ function LeadForm({ type, onDone }) {
   </div>;
   return <form onSubmit={submit} noValidate className="form-grid">
     <div className="honey" aria-hidden="true"><label htmlFor={'website-'+type}>Website</label><input id={'website-'+type} tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)} /></div>
-    {cfg.fields.map(([k, en, ar, ty, opt, opts]) => <div key={k} className={'field' + (ty === 'area' || ty === 'choice' || ty === 'multi' || ty === 'cities' ? ' full' : '')}>
+    {cfg.fields.map(([k, en, ar, ty]) => <div key={k} className={'field' + (ty === 'area' ? ' full' : '')}>
       <label htmlFor={'f-' + k}>{t(en, ar)}</label>
-      {ty === 'choice' || ty === 'multi' ? <div className="chips" role="group" aria-label={t(en, ar)}>{opts.map(([val, oen, oar]) => { const sel = ty === 'multi' ? (v[k] || []).includes(val) : v[k] === val; return <button type="button" key={val} aria-pressed={sel} className={'btn chip' + (sel ? ' on' : '')} onClick={() => setV({ ...v, [k]: ty === 'multi' ? (sel ? v[k].filter((x) => x !== val) : [...(v[k] || []), val]) : val })}>{sel && <span className="chk-ic" aria-hidden="true"></span>}{t(oen, oar)}</button>; })}</div>
-        : ty === 'cities' ? <MultiSelect id={'f-' + k} opts={opts} value={v[k] || []} onChange={(x) => setV({ ...v, [k]: x })} />
-        : ty === 'area' ? <textarea id={'f-' + k} className="inp" value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })}></textarea>
+      {ty === 'area' ? <textarea id={'f-' + k} className="inp" value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })}></textarea>
         : <input id={'f-' + k} className={'inp' + (err[k] ? ' err' : '')} type={ty || 'text'} dir={ty === 'tel' || ty === 'email' ? 'ltr' : undefined} style={ty === 'tel' || ty === 'email' ? { textAlign: l === 'ar' ? 'right' : 'left' } : null} value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}
       {err[k] && <span className="ferr">{err[k]}</span>}
     </div>)}
@@ -175,11 +161,6 @@ function LeadForm({ type, onDone }) {
   </form>;
 }
 
-function LeadSheet({ type, onClose }) {
-  const t = useT(); const cfg = LEAD_TYPES[type];
-  return <Sheet title={t(cfg.en, cfg.ar)} onClose={onClose}><LeadForm type={type} onDone={onClose} /></Sheet>;
-}
-
 const APPLY_URL = 'https://waslcapital.netlify.app';
 const LIVE_URL = { app: 'https://bunyan.capital/sign-in', build: 'https://wasl.capital/sign-in' };
 function PrepareBtn({ cls = 'btn btn-primary btn-lg' }) {
@@ -187,4 +168,4 @@ function PrepareBtn({ cls = 'btn btn-primary btn-lg' }) {
   return <a className={cls} href={APPLY_URL} target="_blank" rel="noopener">{t('Apply', 'قدّم مشروعك')}<Icon name="arrow-up-right" flip /></a>;
 }
 
-Object.assign(window, { LIVE_URL, Header, Footer, RolePicker, LeadSheet, LeadForm, SignInCtx, LeadCtx, ROLES, PrepareBtn, APPLY_URL, Sheet, DISCLAIMER_EN, DISCLAIMER_AR });
+Object.assign(window, { LIVE_URL, Header, Footer, RolePicker, LeadForm, SignInCtx, RegulatoryDisclaimer, ROLES, PrepareBtn, APPLY_URL, Sheet, DISCLAIMER_EN, DISCLAIMER_AR });
