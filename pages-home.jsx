@@ -43,8 +43,8 @@ function Home() {
       <span className="hero-eyebrow"><span className="hero-dot" />{t('Bunyan', 'بنيان')}<span className="hero-eyebrow-line" />{t('Technology for real estate contributions', 'تقنية لتجهيز المساهمات العقارية')}</span>
       <div className="hero-content">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 40 }}>
-          <h1 className="h-display">{t('From plan to offering', 'من المخطط إلى الطرح')}</h1>
-          <p className="lead" style={{ maxWidth: 560 }}>{t('Bunyan is a technology platform that prepares developers\' projects to Real Estate Contributions requirements, and gives licensed financial institutions complete files and tools to document construction stages after close.', 'بنيان منصة تقنية تجهّز مشاريع المطوّرين العقاريين وفق متطلبات المساهمات العقارية، وتوفّر للمؤسسات المالية المرخّصة ملفات مكتملة وأدوات لتوثيق مراحل البناء بعد الإغلاق.')}</p>
+          <h1 className="h-display">{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</h1>
+          <p className="lead" style={{ maxWidth: 560 }}>{t('Bunyan is a Saudi technology platform that helps developers prepare their real estate projects and supports licensed financial institutions in dividing investments into shares, enabling investors to participate without purchasing an entire property.', 'بنيان منصة تقنية سعودية تساعد المطوّرين على تجهيز مشاريعهم العقارية، وتدعم المؤسسات المالية المرخّصة في تجزئة الاستثمار فيها إلى حصص تتيح للمستثمرين المشاركة دون الحاجة إلى شراء عقار كامل.')}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a className="btn btn-primary btn-lg" href={h('build')}>{t('Submit your project', 'قدّم مشروعك')}</a>
             <a className="btn btn-secondary btn-lg" href={h('institutions')}>{t('For licensed institutions', 'للمؤسسات المرخّصة')}</a>
@@ -52,7 +52,7 @@ function Home() {
         </div>
         
       </div>
-      <div className="hero-bottom"><span className="hero-coordinate" dir="ltr">BUNYAN / بنيان</span><a href="#interest" onClick={toInterest} aria-label={t('How contributions work', 'كيف تعمل المساهمات العقارية')}><Icon name="chevron-down" size={20} /></a><span>{t('From plan to offering', 'من المخطط إلى الطرح')}</span></div>
+      <div className="hero-bottom"><span className="hero-coordinate" dir="ltr">BUNYAN / بنيان</span><a href="#interest" onClick={toInterest} aria-label={t('How contributions work', 'كيف تعمل المساهمات العقارية')}><Icon name="chevron-down" size={20} /></a><span>{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</span></div>
       </div>
     </section>
     <div className="wall"></div>

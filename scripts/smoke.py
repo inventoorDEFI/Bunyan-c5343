@@ -12,11 +12,15 @@ prohibited=re.compile(r'نموّل|تمويل|نربط رأس المال|سجّ�
 public_demo_link=re.compile(r'^#/[^/]+/(?:projects(?:/|$)|app/(?:projects|portfolio|invest)(?:/|$))')
 copy={
  'en': {
+  'hero_title':'From Real Estate Projects to Investment Opportunities',
+  'hero_lead':'Bunyan is a Saudi technology platform that helps developers prepare their real estate projects and supports licensed financial institutions in dividing investments into shares, enabling investors to participate without purchasing an entire property.',
   'disclaimer':'Bunyan is a technology provider. It does not offer securities, arrange offerings, receive or hold investor funds, or give investment advice. Regulated activities are carried out by institutions licensed by the Capital Market Authority.',
   'meta':"Bunyan is a Saudi technology platform that prepares developers' projects to Real Estate Contributions requirements and gives CMA-licensed institutions complete files and post-close monitoring tools.",
   'banner':'Product demo for institutions. Data and names are fictitious, and this is not an offer or an invitation to invest. In live use, this screen carries the name of the licensed institution making the offering.',
  },
  'ar': {
+  'hero_title':'من مشروع عقاري إلى فرصة استثمارية',
+  'hero_lead':'بنيان منصة تقنية سعودية تساعد المطوّرين على تجهيز مشاريعهم العقارية، وتدعم المؤسسات المالية المرخّصة في تجزئة الاستثمار فيها إلى حصص تتيح للمستثمرين المشاركة دون الحاجة إلى شراء عقار كامل.',
   'disclaimer':'بنيان مزوّد تقنية. لا يطرح أوراقًا مالية، ولا يرتّب الطروحات، ولا يستلم أموال المستثمرين أو يحتفظ بها، ولا يقدّم مشورة استثمارية. تتم الأنشطة المنظّمة عبر مؤسسات سوق مالية مرخّصة من هيئة السوق المالية.',
   'meta':'بنيان منصة تقنية سعودية تجهّز مشاريع المطوّرين العقاريين وفق متطلبات المساهمات العقارية، وتوفّر للمؤسسات المالية المرخّصة ملفات مكتملة وأدوات متابعة بعد الإغلاق.',
   'banner':'نموذج توضيحي لمنتج المؤسسات. بيانات وأسماء غير حقيقية، ولا يمثّل عرضًا أو دعوة للاستثمار. في الاستخدام الفعلي تظهر هذه الواجهة باسم المؤسسة المرخّصة الطارحة.',
@@ -41,6 +45,9 @@ with sync_playwright() as p:
      expect(page.locator('footer .disclaimer')).to_have_text(copy[lang]['disclaimer'])
      for selector in ['meta[name="description"]','meta[property="og:description"]']:
       expect(page.locator(selector)).to_have_attribute('content',copy[lang]['meta'])
+     if route=='':
+      expect(page.locator('.home-hero h1')).to_have_text(copy[lang]['hero_title'])
+      expect(page.locator('.home-hero .lead')).to_have_text(copy[lang]['hero_lead'])
      if route in demo_routes + retired_routes:
       expect(page).to_have_url(f'{base}/#/{lang}/institutions')
       assert page.locator('.demo-banner').count()==0,'demo rendered before sign-in'
