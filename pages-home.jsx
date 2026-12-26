@@ -40,14 +40,14 @@ function Home() {
       <img className="hero-photo" src="assets/projects/diriyah-courtyard.webp" alt="" fetchPriority="high" />
       <div className="hero-shade" />
       <div className="wrap hero-inner">
-      <span className="hero-eyebrow"><span className="hero-dot" />{t('Bunyan', 'بنيان')}<span className="hero-eyebrow-line" />{t('Technology for real estate contributions', 'تقنية لتجهيز المساهمات العقارية')}</span>
+      <span className="hero-eyebrow"><span className="hero-dot" />{t('Bunyan', 'بنيان')}<span className="hero-eyebrow-line" />{t('Real Estate Development & Investment Technology', 'تقنية التطوير والاستثمار العقاري')}</span>
       <div className="hero-content">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 40 }}>
           <h1 className="h-display">{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</h1>
           <p className="lead" style={{ maxWidth: 560 }}>{t('Bunyan is a Saudi technology platform that helps developers prepare their real estate projects and supports licensed financial institutions in dividing investments into shares, enabling investors to participate without purchasing an entire property.', 'بنيان منصة تقنية سعودية تساعد المطوّرين على تجهيز مشاريعهم العقارية، وتدعم المؤسسات المالية المرخّصة في تجزئة الاستثمار فيها إلى حصص تتيح للمستثمرين المشاركة دون الحاجة إلى شراء عقار كامل.')}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a className="btn btn-primary btn-lg" href={h('build')}>{t('Submit your project', 'قدّم مشروعك')}</a>
-            <a className="btn btn-secondary btn-lg" href={h('institutions')}>{t('For licensed institutions', 'للمؤسسات المرخّصة')}</a>
+            <a className="btn btn-secondary btn-lg" href={h('institutions')}>{t('For Financial Institutions', 'للمؤسسات المالية')}</a>
           </div>
         </div>
         
@@ -58,7 +58,7 @@ function Home() {
     <div className="wall"></div>
 
     <section className="sec suite-section">
-      <div className="wrap suite-heading"><span className="label">{t('Bunyan', 'بنيان')}</span><h2 className="h-1">{t('From plan to offering', 'من المخطط إلى الطرح')}</h2></div>
+      <div className="wrap suite-heading"><span className="label">{t('Bunyan', 'بنيان')}</span><h2 className="h-1">{t('One Platform for the Real Estate Ecosystem', 'منظومة واحدة، لكل أطراف التطوير العقاري')}</h2></div>
       <div className="wrap doors">
         {doors.map((d, i) => <div key={d.k} className={'door' + (d.dark ? ' dark' : '')}>
           <div className="suite-top"><span className="mono">0{i + 1}</span><Icon name={['building-2','landmark','wallet','arrow-up-right'][i]} size={28} /></div><h3 className="h-2">{t(d.en, d.ar)}</h3>
