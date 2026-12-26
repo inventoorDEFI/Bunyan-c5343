@@ -25,22 +25,22 @@ function FormBand({ url, title, lead, cta }) {
 function Institutions() {
   const t = useT();
   return <main>
-    <PageHead label={t('For licensed institutions', 'للمؤسسات المرخّصة')} title={t('Prepared files in, verified milestones out.', 'ملفات مجهّزة عند الدخول، ومراحل موثّقة بعد الإغلاق.')} lead={t('Bunyan gives CMA-licensed institutions a pipeline of prepared development projects and the operating record to manage them after close.', 'يقدّم بنيان للمؤسسات المرخّصة من هيئة السوق المالية مشاريع تطوير مجهّزة، وسجلًا تشغيليًا لإدارتها بعد الإغلاق.')}>
+    <PageHead label={t('For licensed institutions', 'للمؤسسات المرخّصة')} title={t('Prepared files in, verified milestones out.', 'ملفات مجهّزة عند الدخول، ومراحل موثّقة بعد الإغلاق.')} lead={t('Bunyan gives CMA-licensed institutions tools to receive and review complete developer files, and an operating record to document milestones after close.', 'يوفّر بنيان للمؤسسات المرخّصة من هيئة السوق المالية أدوات لاستقبال ملفات مطوّرين مكتملة ومراجعتها، وسجلًا تشغيليًا لتوثيق المراحل بعد الإغلاق.')}>
       <div><a className="btn btn-primary btn-lg" href="#apply" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: document.getElementById('apply').offsetTop - 64, behavior: 'smooth' }); }}>{t('Partner with Bunyan', 'الشراكة مع بنيان')}</a></div>
     </PageHead>
     <div className="wrap"><div className="parapet"></div></div>
     <section className="sec">
       <div className="wrap split">
         <div><span className="label">{t('Before close', 'قبل الإغلاق')}</span><h2 className="h-2" style={{ margin: '8px 0 20px' }}>{t('In Bunyan Build', 'في بنيان بيلد')}</h2>
-          <Checklist items={[t('Files that have passed the Prepare and Qualify phases', 'ملفات اجتازت مرحلتي التجهيز والتأهيل'), t('Matching by ticket size, asset type and city', 'مطابقة حسب حجم الصفقة ونوع الأصل والمدينة'), t('A deal room with permissions, versions and a question log', 'غرفة صفقات بصلاحيات وإصدارات وسجل أسئلة'), t('Shariah review notes alongside the file', 'ملاحظات المراجعة الشرعية مع الملف')]} /></div>
+          <Checklist items={[t('Files that have passed the Prepare and Qualify phases', 'ملفات اجتازت مرحلتي التجهيز والتأهيل'), t('Filter files by project size, asset type and city', 'تصفية الملفات حسب حجم المشروع ونوع الأصل والمدينة'), t('A deal room with permissions, versions and a question log', 'غرفة صفقات بصلاحيات وإصدارات وسجل أسئلة'), t('Shariah review notes alongside the file', 'ملاحظات المراجعة الشرعية مع الملف')]} /></div>
         <div><span className="label">{t('After close', 'بعد الإغلاق')}</span><h2 className="h-2" style={{ margin: '8px 0 20px' }}>{t('In the Bunyan app', 'في تطبيق بنيان')}</h2>
-          <Checklist items={[t('Subscriptions from investors who sign in with Nafath', 'اشتراكات مستثمرين يدخلون عبر نفاذ'), t('Inspector evidence and signatures for every milestone', 'أدلة المعاين وتوقيعاته لكل مرحلة'), t('Tranche approvals kept on a tamper-proof record', 'اعتماد الدفعات محفوظ في سجل موثّق لا يمكن تعديله'), t('One record shared with investors, under your offering documents', 'سجل واحد يُشارك مع المستثمرين وفق مستندات طرحك')]} /></div>
+          <Checklist items={[t('An investor view under your institution\'s name, run under your offering documents', 'واجهة مستثمرين تحمل اسم مؤسستك، تُدار وفق مستندات طرحك'), t('Inspector evidence and signatures for every milestone', 'أدلة المعاين وتوقيعاته لكل مرحلة'), t('Release sign-offs documented on a tamper-proof record', 'توثيق اعتمادات الصرف في سجل لا يمكن تعديله'), t('One record shared with investors, under your offering documents', 'سجل واحد يُشارك مع المستثمرين وفق مستندات طرحك')]} /></div>
       </div>
     </section>
     <section className="sec band-sand">
       <div className="wrap">
-        <div className="sec-head"><span className="label">{t('Roles stay where they belong', 'كل جهة في دورها')}</span><h2 className="h-1">{t('You offer, market and arrange. Bunyan runs the infrastructure.', 'تتولّون الطرح والتسويق والترتيب، ويدير بنيان البنية التحتية.')}</h2></div>
-        <p className="lead" style={{ maxWidth: 720 }}>{t('Every offering on Bunyan carries the name of the licensed institution making it. Investor suitability, offering documents and terms remain with the institution.', 'يحمل كل طرح على بنيان اسم المؤسسة المرخّصة التي تقدّمه. وتبقى ملاءمة المستثمر ومستندات الطرح وشروطه لدى المؤسسة.')}</p>
+        <div className="sec-head"><span className="label">{t('Roles stay where they belong', 'كل جهة في دورها')}</span><h2 className="h-1">{t('You offer, market, arrange and take subscriptions. Bunyan provides the technology.', 'تتولّون الطرح والتسويق والترتيب والاشتراك، ويوفّر بنيان البنية التقنية.')}</h2></div>
+        <p className="lead" style={{ maxWidth: 720 }}>{t('Offerings are made through the licensed institution’s own channels. Investor suitability, offering documents and terms remain with the institution.', 'تُقدَّم الطروحات عبر قنوات المؤسسة المرخّصة. وتبقى ملاءمة المستثمر ومستندات الطرح وشروطه لدى المؤسسة.')}</p>
       </div>
     </section>
     <FormBand url="https://waslcapital.netlify.app/cmi.html" cta={t('Apply for partnership', 'قدّم طلب الشراكة')} title={t('Partner with Bunyan', 'الشراكة مع بنيان')} lead={t('Tell us about your institution and mandate. We reply within three working days.', 'أخبرنا عن مؤسستك ومجال اهتمامها، وسنرد خلال ثلاثة أيام عمل.')} />
@@ -68,7 +68,7 @@ function Brokers() {
 function About() {
   const t = useT(); const h = useHref();
   return <main>
-    <PageHead label={t('About Bunyan', 'عن بنيان')} title={t('We connect capital to buildings.', 'نربط رأس المال بالمباني.')} lead={t('Bunyan is a Saudi platform for real estate contributions. Developers prepare their projects on Bunyan, CMA-licensed institutions offer them, and investors take part with amounts they could not commit to a whole building on their own.', 'بنيان منصة سعودية للمساهمات العقارية. يجهّز المطوّرون مشاريعهم على بنيان، وتطرحها مؤسسات مرخّصة من هيئة السوق المالية، ويشارك المستثمرون بمبالغ ما كانوا ليستطيعوا بها تمويل مبنى كامل وحدهم.')} />
+    <PageHead label={t('About Bunyan', 'عن بنيان')} title={t('From plan to offering.', 'من المخطط إلى الطرح.')} lead={t('Bunyan is a Saudi technology platform for preparing Real Estate Contribution projects. Developers prepare their project files on Bunyan and share them with the licensed institutions they choose. The institution decides on the offering and makes it.', 'بنيان منصة تقنية سعودية لتجهيز مشاريع المساهمات العقارية. يجهّز المطوّرون ملفات مشاريعهم على بنيان ويشاركونها مع المؤسسات المرخّصة التي يختارونها، وتتولّى المؤسسة قرار الطرح والطرح نفسه.')} />
     <div className="wrap"><div className="parapet lg"></div></div>
     <section className="sec" style={{ paddingTop: 40 }}>
       <div className="wrap split">
@@ -78,7 +78,7 @@ function About() {
           <p className="lead">{t('Bunyan does not create a new kind of investment. It runs the technology for real estate contributions as they already exist under the rules of the Real Estate General Authority (REGA) and the Capital Market Authority (CMA).', 'لا يبتكر بنيان نوعًا جديدًا من الاستثمار، بل يشغّل التقنية للمساهمات العقارية كما هي قائمة وفق أنظمة الهيئة العامة للعقار وهيئة السوق المالية.')}</p>
         </div>
         <div className="card" style={{ padding: 4 }}>
-          {[['REGA', 'الهيئة العامة للعقار', 'Real estate contributions rules. Bunyan participates in the REGA PropTech sandbox.', 'أنظمة المساهمات العقارية. ويشارك بنيان في البيئة التجريبية للتقنية العقارية لدى الهيئة.'], ['CMA', 'هيئة السوق المالية', 'Offering, marketing and arranging of real estate contribution certificates by licensed institutions.', 'طرح شهادات المساهمة العقارية وتسويقها وترتيبها عبر مؤسسات مرخّصة.']].map(([en, ar, dEn, dAr]) => <div key={en} style={{ display: 'grid', gridTemplateColumns: '72px minmax(0,1fr)', gap: 16, padding: 20, borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
+          {[['REGA', 'الهيئة العامة للعقار', 'Real estate contributions rules.', 'أنظمة المساهمات العقارية.'], ['CMA', 'هيئة السوق المالية', 'Offering, marketing and arranging of real estate contribution certificates by licensed institutions.', 'طرح شهادات المساهمة العقارية وتسويقها وترتيبها عبر مؤسسات مرخّصة.']].map(([en, ar, dEn, dAr]) => <div key={en} style={{ display: 'grid', gridTemplateColumns: '72px minmax(0,1fr)', gap: 16, padding: 20, borderBottom: '1px solid var(--line)', alignItems: 'center' }}>
             <div style={{ height: 56, background: 'var(--sand-50)', borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', fontWeight: 600, color: 'var(--bronze-700)' }}>{en}</div>
             <div><b style={{ display: 'block' }}>{t(en === 'REGA' ? 'Real Estate General Authority' : 'Capital Market Authority', ar)}</b><span className="small muted">{t(dEn, dAr)}</span></div>
           </div>)}
@@ -87,8 +87,8 @@ function About() {
     </section>
     <section className="sec band-card">
       <div className="wrap split">
-        <div className="sec-head"><span className="label">{t('How we work', 'كيف نعمل')}</span><h2 className="h-1">{t('Every riyal follows what has been built', 'كل ريال يتبع ما بُني فعلًا')}</h2></div>
-        <Checklist items={[t('Developers prepare a complete readiness file before any institution sees it.', 'يجهّز المطوّر ملف جاهزية مكتملًا قبل أن تطّلع عليه أي مؤسسة.'), t('A CMA-licensed institution decides whether to offer the project, and makes the offer.', 'تقرّر مؤسسة مرخّصة من هيئة السوق المالية طرح المشروع، وتتولّى الطرح.'), t('Independent inspectors and a Shariah advisor approve each floor.', 'يعتمد معاينون مستقلون ومستشار شرعي كل طابق.'), t('Capital is released only after sign-off, and every release is kept on a record that cannot be edited.', 'لا يُصرف رأس المال إلا بعد الاعتماد، ويُحفظ كل صرف في سجل لا يمكن تعديله.')]} />
+        <div className="sec-head"><span className="label">{t('How we work', 'كيف نعمل')}</span><h2 className="h-1">{t('Every release follows a documented sign-off', 'كل صرف يسبقه اعتماد موثّق')}</h2></div>
+        <Checklist items={[t('Developers prepare a complete readiness file before any institution sees it.', 'يجهّز المطوّر ملف جاهزية مكتملًا قبل أن تطّلع عليه أي مؤسسة.'), t('A CMA-licensed institution decides whether to offer the project, and makes the offer.', 'تقرّر مؤسسة مرخّصة من هيئة السوق المالية طرح المشروع، وتتولّى الطرح.'), t('Independent inspectors and a Shariah advisor approve each floor.', 'يعتمد معاينون مستقلون ومستشار شرعي كل طابق.'), t('Amounts are released from the escrow account after sign-off under the offering terms, and every sign-off is kept on a record that cannot be edited.', 'يُصرف من حساب الضمان بعد الاعتماد وفق شروط الطرح، ويُحفظ كل اعتماد في سجل لا يمكن تعديله.')]} />
       </div>
     </section>
     <section className="sec">
@@ -119,6 +119,6 @@ function Privacy() {
 Object.assign(window, { Institutions, Brokers, About, Privacy, PageHead });
 
 function ApplicationPage({type}) {
-  const t = useT(); const cfg = LEAD_TYPES[type] || LEAD_TYPES.investor;
-  return <main><PageHead label={t('Bunyan', 'بنيان')} title={t(cfg.en, cfg.ar)} /><section className="sec"><div className="wrap" style={{maxWidth:800}}><div className="card" style={{padding:30}}><LeadForm type={LEAD_TYPES[type] ? type : 'investor'} /></div></div></section></main>;
+  const t = useT(); const cfg = LEAD_TYPES[type];
+  return <main><PageHead label={t('Bunyan', 'بنيان')} title={t(cfg.en, cfg.ar)} /><section className="sec"><div className="wrap" style={{maxWidth:800}}><div className="card" style={{padding:30}}><LeadForm type={type} /></div></div></section></main>;
 }

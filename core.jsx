@@ -8,7 +8,7 @@ function parseHash() {
   return { lang: lang === 'en' ? 'en' : 'ar', path: rest.filter(Boolean) };
 }
 function useRoute() {
-  const [r, setR] = React.useState(parseHash());
+  const [r, setR] = React.useState(parseHash);
   React.useEffect(() => {
     const f = () => { setR(parseHash()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f);
@@ -46,7 +46,7 @@ const sarM = (s) => 'SAR ' + (parseInt(String(s).replace(/,/g, '')) / 1e6).toLoc
 
 function StatusChip({ p }) {
   const t = useT();
-  return p.open ? <span className="badge b-success">{t('Open for contribution', 'متاحة للمساهمة')}</span> : <span className="badge b-pending">{t('In construction', 'قيد التنفيذ')}</span>;
+  return p.open ? <span className="badge b-success">{t('Example: offering by a licensed institution', 'مثال: طرح لدى مؤسسة مرخّصة')}</span> : <span className="badge b-pending">{t('In construction', 'قيد التنفيذ')}</span>;
 }
 function DemoNote({ style }) {
   const t = useT();
@@ -117,7 +117,7 @@ function ProjectCard({ p }) {
       <div className="kv">
         <div><span className="label">{t('Project size', 'حجم المشروع')}</span><b className="mono" style={{ fontSize: 13 }}>{sarM(p.size)}</b></div>
         <div><span className="label">{t('Floors', 'الطوابق')}</span><b><Num n={p.done} />/<Num n={p.floors} /></b></div>
-        <div><span className="label">{p.open ? t('Minimum', 'الحد الأدنى') : t('Offered by', 'الجهة الطارحة')}</span><b style={{ fontSize: 13 }}>{p.open ? <span className="mono">SAR 500</span> : t(p.partnerEn, p.partnerAr)}</b></div>
+        <div><span className="label">{p.open ? t('Minimum', 'الحد الأدنى') : t('Offered by', 'الجهة الطارحة')}</span><b style={{ fontSize: 13 }}>{p.open ? t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح') : t(p.partnerEn, p.partnerAr)}</b></div>
       </div>
     </div>
   </a>;

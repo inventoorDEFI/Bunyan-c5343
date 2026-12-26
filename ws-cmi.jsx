@@ -51,7 +51,7 @@ function CmiDeal({ o, onState, back }) {
     {tab === 'docs' && <DocRegister d={d} />}
     {tab === 'qa' && <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{qa.map(([q, qa_, a, aa], i) => <div key={i} className="card" style={{ padding: 16, display: 'grid', gap: 6 }}><b style={{ fontWeight: 500 }}>{t(q, qa_)}</b><span className="small muted">{a ? t(a, aa) : t('Waiting for the developer’s answer', 'بانتظار رد المطور')}</span></div>)}
       <div style={{ display: 'flex', gap: 8 }}><input className="inp" placeholder={t('Ask the developer', 'اسأل المطور')} value={ask} onChange={(e) => setAsk(e.target.value)} /><button className="btn btn-primary" disabled={!ask} onClick={() => { setQa([...qa, [ask, ask, '', '']]); setAsk(''); }}>{t('Send', 'إرسال')}</button></div></div>}
-    {tab === 'act' && <Activity items={[['2026-10-22', 'Due diligence reached 83%', 'وصل الفحص إلى ٨٣٪'], ['2026-10-15', 'Shariah review completed', 'اكتملت المراجعة الشرعية'], ['2026-10-02', 'Data room opened to your team', 'فُتحت غرفة البيانات لفريقكم'], ['2026-09-27', 'Opportunity matched to your mandate', 'مطابقة الفرصة مع توجهكم']]} />}
+    {tab === 'act' && <Activity items={[['2026-10-22', 'Due diligence reached 83%', 'وصل الفحص إلى ٨٣٪'], ['2026-10-15', 'Shariah review completed', 'اكتملت المراجعة الشرعية'], ['2026-10-02', 'Data room opened to your team', 'فُتحت غرفة البيانات لفريقكم'], ['2026-09-27', 'Project file shared with your institution', 'تمت مشاركة ملف المشروع مع مؤسستكم']]} />}
   </div>;
 }
 

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="بنيان منصة تقنية سعودية تجهّز مشاريع المطوّرين العقاريين وفق متطلبات المساهمات العقارية، وتوفّر للمؤسسات المالية المرخّصة ملفات مكتملة وأدوات متابعة بعد الإغلاق." data-en="Bunyan is a Saudi technology platform that prepares developers' projects to Real Estate Contributions requirements and gives CMA-licensed institutions complete files and post-close monitoring tools.">
+<meta property="og:description" content="بنيان منصة تقنية سعودية تجهّز مشاريع المطوّرين العقاريين وفق متطلبات المساهمات العقارية، وتوفّر للمؤسسات المالية المرخّصة ملفات مكتملة وأدوات متابعة بعد الإغلاق." data-en="Bunyan is a Saudi technology platform that prepares developers' projects to Real Estate Contributions requirements and gives CMA-licensed institutions complete files and post-close monitoring tools.">
 <title>Bunyan · بنيان</title>
 <link rel="icon" href="assets/logo/bunyan-mark.svg">
 <link rel="stylesheet" href="site.css">
@@ -34,15 +36,40 @@
 <script type="text/babel" src="ws-cmi.jsx"></script>
 <script type="text/babel" src="dashboards.jsx"></script>
 <script type="text/babel">
+function isDemoPath([area, screen]) {
+  return area === 'projects' || (area === 'app' && screen !== 'sign-in')
+    || (area === 'build' && screen === 'app');
+}
+
 function Site() {
-  const { lang, path } = useRoute();
+  const { lang, path: requestedPath } = useRoute();
   const [signIn, setSignIn] = React.useState(false);
-  const [lead, setLead] = React.useState(null);
   const [doc, setDoc] = React.useState(null);
-  React.useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }, [lang]);
+  const demo = isDemoPath(requestedPath);
+  const requestedApplication = requestedPath[0] === 'apply';
+  const canApply = ['institution', 'broker'].includes(requestedPath[1]);
+  const redirect = (demo && !ROLES.some((role) => role.k === Session.role()))
+    || (requestedApplication && !canApply);
+  const path = redirect ? ['institutions'] : requestedPath;
   const [a, b, c] = path;
+  React.useEffect(() => {
+    if (redirect) history.replaceState(null, '', href(lang, 'institutions'));
+  }, [lang, redirect, requestedPath]);
+  React.useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"]').forEach((meta) => {
+      meta.dataset.ar ??= meta.content;
+      meta.content = meta.dataset[lang];
+    });
+  }, [lang]);
+  React.useEffect(() => { setDoc(null); setSignIn(false); }, [lang, requestedPath]);
+
   let page, app = false;
-  if (a === 'app' || (a === 'build' && (b === 'sign-in' || b === 'app'))) {
+  if (a === 'projects') {
+    app = true;
+    page = <Projects />;
+  } else if (a === 'app' || (a === 'build' && (b === 'sign-in' || b === 'app'))) {
     app = true;
     if (b === 'sign-in') page = <SignIn product={a} roleKey={c} />;
     else if (b === 'portfolio') page = <Portfolio />;
@@ -50,18 +77,17 @@ function Site() {
     else if (b === 'invest') page = <Invest id={c} />;
     else page = <RoleHome product={a} roleKey={c} />;
   } else {
-    page = a === 'apply' ? <ApplicationPage type={b} /> : ({ projects: <Projects />, build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy /> })[a] || <Home />;
+    page = a === 'apply' ? <ApplicationPage type={b} /> : ({ build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy /> })[a] || <Home />;
   }
   return <LangCtx.Provider value={lang}>
     <SignInCtx.Provider value={() => setSignIn(true)}>
-      <LeadCtx.Provider value={(k) => setLead(k)}><DocCtx.Provider value={setDoc}>
+      <DocCtx.Provider value={setDoc}>
         <div key={lang + path.join('/')} data-screen-label={(a || 'home') + (b ? '/' + b : '')}>
           {app ? page : <><Header path={path} />{page}<Footer /></>}
         </div>
         {signIn && <RolePicker onClose={() => setSignIn(false)} />}
-        {lead && <LeadSheet type={lead} onClose={() => setLead(null)} />}
-        {doc && <DocViewer doc={doc} onClose={() => setDoc(null)} />}
-      </DocCtx.Provider></LeadCtx.Provider>
+        {doc && !redirect && <DocViewer doc={doc} onClose={() => setDoc(null)} />}
+      </DocCtx.Provider>
     </SignInCtx.Provider>
   </LangCtx.Provider>;
 }

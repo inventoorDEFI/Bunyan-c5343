@@ -9,7 +9,7 @@ function InspectorDash() {
   const t = useT();
   const [jobs, setJobs] = React.useState([{ p: PROJECTS[0], f: 5, due: '2026-10-30', st: 'due' }, { p: PROJECTS[4], f: 6, due: '2026-11-04', st: 'due' }, { p: PROJECTS[1], f: 1, due: '2026-12-18', st: 'later' }]);
   const [sel, setSel] = React.useState(0); const [chk, setChk] = React.useState({}); const [files, setFiles] = React.useState([]); const [note, setNote] = React.useState('');
-  const j = jobs[sel]; const items = [['Structure complete for this floor', 'اكتمال هيكل هذا الطابق'], ['Work matches approved drawings', 'مطابقة الأعمال للمخططات المعتمدة'], ['Site safety in place', 'توفر اشتراطات السلامة في الموقع']];
+  const j = jobs[sel]; const items = [['Structure complete for this floor', 'اكتمال هيكل هذا الطابق'], ['Work matches approved drawings', 'تنفيذ الأعمال وفق المخططات المعتمدة'], ['Site safety in place', 'توفر اشتراطات السلامة في الموقع']];
   const ok = items.every((_, i) => chk[i]) && files.length > 0;
   const sign = () => { setJobs(jobs.map((x, i) => i === sel ? { ...x, st: 'signed' } : x)); setChk({}); setFiles([]); setNote(''); };
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -97,6 +97,6 @@ function AdminDash() {
 
 function RoleHome({ product, roleKey }) {
   const D = { inspector: InspectorDash, shariah: ShariahDash, admin: AdminDash, developer: window.DevWorkspace, partner: window.CmiWorkspace }[roleKey] || AdminDash;
-  return <><AppBar product={product} /><main className="wrap" style={{ paddingBlock: 32 }}><D /><DemoNote /></main><AppFooter /></>;
+  return <><AppBar product={product} demo /><main className="wrap" style={{ paddingBlock: 32 }}><D /><DemoNote /></main><AppFooter /></>;
 }
 Object.assign(window, { RoleHome });
