@@ -1,3 +1,4 @@
+import {storeLead} from '../../server/investor-alert.mjs';
 import {getStore} from '@netlify/blobs';
 import {createHash} from 'node:crypto';
 import {handleLead} from '../../server/leads.mjs';
@@ -5,7 +6,7 @@ export default async (request,context) => {
  let store;
  try {store=getStore({name:'bunyan-leads',consistency:'strong'});} catch {return new Response(JSON.stringify({error:'storage_unavailable'}),{status:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});}
  return handleLead(request,{
-  save:async record=>{await store.setJSON('requests/'+record.id,record);},
+  save:record=>storeLead(store,record,context,process.env.BUNYAN_INVESTOR_ALERT_FORM),
   allow:async()=>{
    const bucket=Math.floor(Date.now()/600000);
    const ipHash=createHash('sha256').update((context.ip||'unknown')+':'+(context.site?.id||'local')).digest('hex');
