@@ -10,12 +10,12 @@ function PageHead({ label, title, lead, children }) {
 }
 
 function FormBand({ url, title, lead, cta }) {
-  const t = useT(); const h = useHref();
+  const t = useT();
   return <section className="sec band-card anchor" id="apply">
     <div className="wrap split" style={{ alignItems: 'center' }}>
       <div className="sec-head" style={{ marginBottom: 0 }}><h2 className="h-1">{title}</h2><p className="lead">{lead}</p></div>
       <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-        <a className="btn btn-primary btn-lg" href={h('apply/' + (url.includes('brokers') ? 'broker' : 'institution'))} target="_blank" rel="noopener">{cta}<Icon name="arrow-up-right" flip /></a>
+        <a className="btn btn-primary btn-lg" href={url} target="_blank" rel="noopener noreferrer">{cta}<Icon name="arrow-up-right" flip /></a>
         <span className="small muted">{t('The application opens in a new tab.', 'الطلب يفتح في نافذة جديدة.')}</span>
       </div>
     </div>
@@ -26,7 +26,7 @@ function Institutions() {
   const t = useT();
   return <main>
     <PageHead label={t('For licensed institutions', 'للمؤسسات المرخّصة')} title={t('Prepared files in, verified milestones out.', 'ملفات مجهّزة عند الدخول، ومراحل موثّقة بعد الإغلاق.')} lead={t('Bunyan gives CMA-licensed institutions tools to receive and review complete developer files, and an operating record to document milestones after close.', 'يوفّر بنيان للمؤسسات المرخّصة من هيئة السوق المالية أدوات لاستقبال ملفات مطوّرين مكتملة ومراجعتها، وسجلًا تشغيليًا لتوثيق المراحل بعد الإغلاق.')}>
-      <div><a className="btn btn-primary btn-lg" href="#apply" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: document.getElementById('apply').offsetTop - 64, behavior: 'smooth' }); }}>{t('Partner with Bunyan', 'الشراكة مع بنيان')}</a></div>
+      <div><a className="btn btn-primary btn-lg" href={APPLICATIONS.institution} target="_blank" rel="noopener noreferrer">{t('Apply for Partnership', 'قدّم طلب الشراكة')}</a></div>
     </PageHead>
     <div className="wrap"><div className="parapet"></div></div>
     <section className="sec">
@@ -43,7 +43,7 @@ function Institutions() {
         <p className="lead" style={{ maxWidth: 720 }}>{t('Offerings are made through the licensed institution’s own channels. Investor suitability, offering documents and terms remain with the institution.', 'تُقدَّم الطروحات عبر قنوات المؤسسة المرخّصة. وتبقى ملاءمة المستثمر ومستندات الطرح وشروطه لدى المؤسسة.')}</p>
       </div>
     </section>
-    <FormBand url="https://waslcapital.netlify.app/cmi.html" cta={t('Apply for partnership', 'قدّم طلب الشراكة')} title={t('Partner with Bunyan', 'الشراكة مع بنيان')} lead={t('Tell us about your institution and mandate. We reply within three working days.', 'أخبرنا عن مؤسستك ومجال اهتمامها، وسنرد خلال ثلاثة أيام عمل.')} />
+    <FormBand url={APPLICATIONS.institution} cta={t('Apply for Partnership', 'قدّم طلب الشراكة')} title={t('Partner with Bunyan', 'الشراكة مع بنيان')} lead={t('Tell us about your institution and mandate. We reply within three working days.', 'أخبرنا عن مؤسستك ومجال اهتمامها، وسنرد خلال ثلاثة أيام عمل.')} />
   </main>;
 }
 
@@ -61,7 +61,7 @@ function Brokers() {
     <section className="band-sand" style={{ paddingBlock: 32 }}>
       <div className="wrap"><p className="small" style={{ maxWidth: 760 }}>{t('Brokers refer developers to Bunyan Build. Brokers do not market or arrange real estate contribution certificates to investors; that is done by CMA-licensed institutions.', 'يحيل الوسطاء المطوّرين إلى بنيان بيلد، ولا يسوّقون شهادات المساهمة العقارية للمستثمرين ولا يرتّبونها؛ إذ تتولّى ذلك مؤسسات مرخّصة من هيئة السوق المالية.')}</p></div>
     </section>
-    <FormBand url="https://waslcapital.netlify.app/brokers.html" cta={t('Apply to the programme', 'قدّم على البرنامج')} title={t('Join the broker programme', 'الانضمام إلى برنامج الوسطاء')} lead={t('We verify your FAL licence before activating your account.', 'نتحقق من رخصة فال قبل تفعيل حسابك.')} />
+    <FormBand url={APPLICATIONS.broker} cta={t('Join the Broker Programme', 'انضم لبرنامج الوسطاء')} title={t('Join the broker programme', 'الانضمام إلى برنامج الوسطاء')} lead={t('We verify your FAL licence before activating your account.', 'نتحقق من رخصة فال قبل تفعيل حسابك.')} />
   </main>;
 }
 
@@ -119,6 +119,7 @@ function Privacy() {
 Object.assign(window, { Institutions, Brokers, About, Privacy, PageHead });
 
 function ApplicationPage({type}) {
-  const t = useT(); const cfg = LEAD_TYPES[type];
-  return <main><PageHead label={t('Bunyan', 'بنيان')} title={t(cfg.en, cfg.ar)} /><section className="sec"><div className="wrap" style={{maxWidth:800}}><div className="card" style={{padding:30}}><LeadForm type={type} /></div></div></section></main>;
+  const t = useT();
+  const cta = type === 'broker' ? t('Join the Broker Programme', 'انضم لبرنامج الوسطاء') : t('Apply for Partnership', 'قدّم طلب الشراكة');
+  return <main><FormBand url={APPLICATIONS[type]} title={cta} cta={cta} /></main>;
 }

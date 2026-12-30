@@ -19,13 +19,20 @@ function RegSection({ band = 'band-card' }) {
   </section>;
 }
 
+function scrollToInterest(event) {
+  const section = document.getElementById('interest');
+  if (!section) return;
+  event?.preventDefault();
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
 function Home() {
   const t = useT(); const h = useHref();
-  const toInterest = (e) => { e && e.preventDefault(); const el = document.getElementById('interest'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' }); };
+
   const doors = [
     { k: 'developer', en: 'For developers', ar: 'للمطورين', dEn: 'Prepare your project file and see the gaps before any review.', dAr: 'جهّز ملف مشروعك، واعرف نواقصه قبل أي مراجعة.', cEn: 'Bunyan Build', cAr: 'بنيان بيلد', to: 'build', dark: true },
     { k: 'institution', en: 'For licensed financial institutions', ar: 'للمؤسسات المالية المرخصة', dEn: 'Review complete developer files in one standard structure.', dAr: 'اطّلع على ملفات مطوّرين مكتملة بهيكل موحّد.', cEn: 'Learn more', cAr: 'اعرف أكثر', to: 'institutions' },
-    { k: 'investor', en: 'For investors', ar: 'للمستثمرين', dEn: 'Offerings and subscriptions happen only with licensed financial institutions. Bunyan does not take subscriptions.', dAr: 'الطرح والاشتراك يتمّان لدى المؤسسات المالية المرخّصة فقط، وبنيان لا يستقبل اشتراكات.', cEn: 'How contributions work', cAr: 'كيف تعمل المساهمات العقارية', anchor: true },
+    { k: 'investor', en: 'For Investors', ar: 'للمستثمرين', dEn: 'Tell us about your investment interests and preferred investment size.', dAr: 'شاركنا اهتماماتك الاستثمارية وحجم الاستثمار الذي يناسبك.', cEn: 'Register Your Interest', cAr: 'سجّل اهتمامك', anchor: true },
     { k: 'broker', en: 'For brokers', ar: 'للوسطاء', dEn: 'Refer a developer and follow the file stage by stage.', dAr: 'أحِل مطوّرًا وتابع ملفه مرحلة بمرحلة.', cEn: 'Join the programme', cAr: 'انضم للبرنامج', to: 'brokers' },
   ];
   const storeys = [
@@ -46,13 +53,13 @@ function Home() {
           <h1 className="h-display">{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</h1>
           <p className="lead" style={{ maxWidth: 560 }}>{t('Bunyan is a Saudi technology platform that helps developers prepare their real estate projects and supports licensed financial institutions in dividing investments into shares, enabling investors to participate without purchasing an entire property.', 'بنيان منصة تقنية سعودية تساعد المطوّرين على تجهيز مشاريعهم العقارية، وتدعم المؤسسات المالية المرخّصة في تجزئة الاستثمار فيها إلى حصص تتيح للمستثمرين المشاركة دون الحاجة إلى شراء عقار كامل.')}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <a className="btn btn-primary btn-lg" href={h('build')}>{t('Submit your project', 'قدّم مشروعك')}</a>
+            <a className="btn btn-primary btn-lg" href={h('build')}>{t('Submit Your Project', 'قدّم مشروعك')}</a>
             <a className="btn btn-secondary btn-lg" href={h('institutions')}>{t('For Financial Institutions', 'للمؤسسات المالية')}</a>
           </div>
         </div>
         
       </div>
-      <div className="hero-bottom"><span className="hero-coordinate" dir="ltr">BUNYAN / بنيان</span><a href="#interest" onClick={toInterest} aria-label={t('How contributions work', 'كيف تعمل المساهمات العقارية')}><Icon name="chevron-down" size={20} /></a><span>{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</span></div>
+      <div className="hero-bottom"><span className="hero-coordinate" dir="ltr">BUNYAN / بنيان</span><a href={h('interest')} onClick={scrollToInterest} aria-label={t('Register Your Interest', 'سجّل اهتمامك')}><Icon name="chevron-down" size={20} /></a><span>{t('From Real Estate Projects to Investment Opportunities', 'من مشروع عقاري إلى فرصة استثمارية')}</span></div>
       </div>
     </section>
     <div className="wall"></div>
@@ -63,16 +70,21 @@ function Home() {
         {doors.map((d, i) => <div key={d.k} className={'door' + (d.dark ? ' dark' : '')}>
           <div className="suite-top"><span className="mono">0{i + 1}</span><Icon name={['building-2','landmark','wallet','arrow-up-right'][i]} size={28} /></div><h3 className="h-2">{t(d.en, d.ar)}</h3>
           <p className="muted">{t(d.dEn, d.dAr)}</p>
-          <a className={'btn ' + (d.dark ? 'btn-accent' : 'btn-secondary')} href={d.anchor ? "#interest" : h(d.to)} onClick={d.anchor ? toInterest : undefined} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{t(d.cEn, d.cAr)}</a>
+          <a className={'btn ' + (d.dark ? 'btn-accent' : 'btn-secondary')} href={d.anchor ? h('interest') : h(d.to)} onClick={d.anchor ? scrollToInterest : undefined} style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{t(d.cEn, d.cAr)}</a>
         </div>)}
       </div>
     </section>
 
     <section className="sec band-sand anchor" id="interest">
-      <div className="wrap sec-head">
-        <h2 className="h-1">{t('For investors', 'للمستثمرين')}</h2>
-        <p className="lead">{t("Real Estate Contributions are offered by capital market institutions licensed by the Capital Market Authority, and you subscribe with them under the offering document. To check an institution's licence, see the list of authorised persons on the CMA website.", 'تُطرح المساهمات العقارية عبر مؤسسات سوق مالية مرخّصة من هيئة السوق المالية، ويتم الاشتراك لديها وفق نشرة الطرح. للتحقق من ترخيص أي مؤسسة، راجع قائمة الأشخاص المرخّص لهم في موقع هيئة السوق المالية.')}</p>
-        <a href="https://cma.gov.sa">{t('Capital Market Authority website', 'موقع هيئة السوق المالية')}</a>
+      <div className="wrap split" style={{ alignItems: 'start' }}>
+        <div className="sec-head" style={{ marginBottom: 0 }}>
+          <span className="label">{t('For Investors', 'للمستثمرين')}</span>
+          <h2 className="h-1">{t('Register Your Interest in Real Estate Investment', 'سجّل اهتمامك بالاستثمار العقاري')}</h2>
+          <p className="lead">{t('Tell us about your investment interests and the investment size that suits you so we can better understand your needs and keep you informed about Bunyan’s real estate investment developments.', 'عرّفنا باهتماماتك الاستثمارية وحجم الاستثمار الذي يناسبك، لنفهم احتياجاتك بشكل أفضل ونطلعك على مستجدات بنيان في مجال الاستثمار العقاري.')}</p>
+          <p className="small muted">{t('Registering your interest does not constitute a subscription, an investment commitment, an offer or an invitation to invest. Offerings and subscriptions are conducted through capital market institutions licensed by the Capital Market Authority, in accordance with their offering documents.', 'تسجيل الاهتمام لا يُعدّ اشتراكًا أو التزامًا استثماريًا، ولا يمثّل عرضًا أو دعوة للاستثمار. تتم الطروحات والاشتراكات من خلال مؤسسات سوق مالية مرخّصة من هيئة السوق المالية، وفق مستندات الطرح الخاصة بها.')}</p>
+          <a href="https://cma.gov.sa">{t('Capital Market Authority website', 'موقع هيئة السوق المالية')}</a>
+        </div>
+        <div className="card" style={{ padding: 24 }}><LeadForm /></div>
       </div>
     </section>
 

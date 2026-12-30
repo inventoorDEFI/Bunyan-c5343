@@ -53,6 +53,9 @@ function Site() {
   const path = redirect ? ['institutions'] : requestedPath;
   const [a, b, c] = path;
   React.useEffect(() => {
+    if (a === 'interest') scrollToInterest();
+  }, [a, lang]);
+  React.useEffect(() => {
     if (redirect) history.replaceState(null, '', href(lang, 'institutions'));
   }, [lang, redirect, requestedPath]);
   React.useEffect(() => {

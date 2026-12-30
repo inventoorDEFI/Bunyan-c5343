@@ -37,3 +37,6 @@ html[dir=rtl] .h-display{font-size:clamp(34px,4.3vw,64px);line-height:1.6;letter
   padding-block-end: 10px;
   font-size: 0.875rem;
 }
+
+#apply .btn{max-width:100%;white-space:normal;line-height:1.35;height:auto;min-height:var(--control-h-lg);padding-block:10px}
+#interest .ev-row{flex-wrap:wrap;gap:8px}

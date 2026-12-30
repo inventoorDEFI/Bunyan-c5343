@@ -3,6 +3,8 @@ import os,json,re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 base=os.environ.get('BUNYAN_TEST_URL','http://127.0.0.1:8888')
+if base not in ('http://127.0.0.1:8888','http://localhost:8888'):
+ raise ValueError('Submission checks require isolated Netlify Dev')
 out=Path('artifacts');out.mkdir(exist_ok=True)
 errors=[];failed=[];checks=0
 public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','app/sign-in/investor','build/sign-in/developer','build/sign-in/partner','app/sign-in/inspector','app/sign-in/shariah','app/sign-in/admin']
@@ -46,6 +48,8 @@ with sync_playwright() as p:
      for selector in ['meta[name="description"]','meta[property="og:description"]']:
       expect(page.locator(selector)).to_have_attribute('content',copy[lang]['meta'])
      if route=='':
+      expect(page.locator('.hero-eyebrow')).to_contain_text('Real Estate Development & Investment Technology' if lang=='en' else 'تقنية التطوير والاستثمار العقاري')
+      expect(page.locator('.suite-heading h2')).to_have_text('One Platform for the Real Estate Ecosystem' if lang=='en' else 'منظومة واحدة، لكل أطراف التطوير العقاري')
       expect(page.locator('.home-hero h1')).to_have_text(copy[lang]['hero_title'])
       expect(page.locator('.home-hero .lead')).to_have_text(copy[lang]['hero_lead'])
      if route in demo_routes + retired_routes:
@@ -55,11 +59,26 @@ with sync_playwright() as p:
      public_copy=public_copy.replace(copy[lang]['banner'],'')
      attributes=page.locator('[alt],[title],[aria-label],meta[content]').evaluate_all(
       """els => els.map(el => ['alt', 'title', 'aria-label', 'content'].map(name => el.getAttribute(name) || '').join(' '))""")
+     if route=='':
+      public_copy=public_copy.replace('Real estate investment fund','').replace('an offer or an invitation to invest.','')
+      expect(page.locator('#interest form')).to_be_visible()
+      expect(page.locator('#interest form a')).to_have_attribute('href',f'#/{lang}/privacy')
+      expect(page.locator('footer a[href$="/interest"]')).to_have_attribute('href',f'#/{lang}/interest')
+     destinations={'build':'','brokers':'brokers.html','institutions':'cmi.html','apply/broker':'brokers.html','apply/institution':'cmi.html'}
+     if route in destinations:
+      buttons=page.locator('main a[href^="https://waslcapital.netlify.app/"]')
+      expect(buttons).to_have_count(2 if route in ('build','institutions') else 1)
+      for button in buttons.all():
+       expect(button).to_be_visible()
+       expect(button).to_have_attribute('href','https://waslcapital.netlify.app/'+destinations[route])
+       expect(button).to_have_attribute('target','_blank')
+       expect(button).to_have_attribute('rel','noopener noreferrer')
+      expect(page.locator('main form')).to_have_count(0)
      hit=prohibited.search(public_copy+'\n'+'\n'.join(attributes))
      assert not hit,f'prohibited public copy: {hit.group() if hit else ""}'
      links=page.locator('a[href]').evaluate_all("els => els.map(el => el.getAttribute('href'))")
      assert not any(public_demo_link.search(url) for url in links),'public demo link'
-     assert page.locator('#f-ticket,#f-interest,#amt').count()==0,'public investment field'
+     assert page.locator('#amt' if not route else '#f-ticket,#f-interest,#amt').count()==0,'public investment field'
      if route=='build':
       assert not re.search(r'(?:~|≈)\s*(?:60|20|٦٠|٢٠)|Time to close|مدة الإغلاق',public_copy),'closing-time comparison'
     except AssertionError as e:failed.append(f'{width} {lang}/{route}: {e}')
@@ -77,21 +96,59 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Sign in',exact=True).click();assert page.get_by_role('dialog').is_visible()
  page.keyboard.press('Shift+Tab');assert page.get_by_role('dialog').evaluate('(d)=>d.contains(document.activeElement)')
  page.keyboard.press('Escape');expect(page.get_by_role('dialog')).to_have_count(0)
- page.locator('.doors').get_by_role('link',name='How contributions work',exact=True).click()
- expect(page.locator('#interest')).to_be_in_viewport()
- expect(page.locator('#interest form')).to_have_count(0)
- expect(page.locator('#interest a')).to_have_attribute('href','https://cma.gov.sa')
- expect(page.get_by_role('link',name='Submit your project',exact=True)).to_have_attribute('href','#/en/build')
- page.goto(f'{base}/#/en/apply/institution')
- page.get_by_role('button',name='Submit',exact=True).click();assert page.locator('.ferr').count()>=4
- form=page.locator('main form')
- for key,value in {'org':'Bunyan QA Example','licence':'QA-1234','name':'Bunyan automated test','title':'QA','email':'qa@example.com','mobile':'0501234567'}.items():
-  form.locator(f'#f-{key}').fill(value)
- form.locator('input[type=checkbox]').check()
- with page.expect_response(lambda r:r.url.endswith('/api/leads')) as response: form.get_by_role('button',name='Submit',exact=True).click()
- assert response.value.status==201,f'Lead endpoint: {response.value.status} {response.value.text()}'
- expect(page.get_by_text('Your interest request has been created',exact=True)).to_be_visible()
- checks+=7
+ for lang in ['en','ar']:
+  page.goto(f'{base}/#/{lang}/brokers')
+  page.locator('footer a[href$="/interest"]').click()
+  expect(page.locator('#interest')).to_be_in_viewport()
+  page.goto(f'{base}/#/{lang}')
+  page.locator('.doors a[href$="/interest"]').click()
+  expect(page.locator('#interest')).to_be_in_viewport()
+  expect(page.locator('#interest a[href="https://cma.gov.sa"]')).to_be_visible()
+  expect(page.locator('.home-hero a[href$="/build"]')).to_have_text('Submit Your Project' if lang=='en' else 'قدّم مشروعك')
+  form=page.locator('#interest form')
+  consent=form.locator('input[type=checkbox]')
+  expect(consent).not_to_be_checked()
+  submit=form.locator('[type=submit]')
+  submit.click()
+  expect(form.locator('.ferr')).to_have_count(5)
+  form.locator('#f-name').fill('Bunyan QA Example')
+  form.locator('#f-email').fill('invalid')
+  form.locator('#f-mobile').fill('+966 50 000 0000')
+  for field,count in [('ticket',4),('interest',3),('city',10)]:
+   choices=form.locator(f'#f-{field} button')
+   expect(choices).to_have_count(count)
+   choices.first.click()
+   if field!='ticket': choices.nth(1).click()
+  submit.click()
+  expect(form.locator('.ferr')).to_have_count(2)
+  form.locator('#f-email').fill('qa@example.com')
+  submit.click()
+  expect(form.locator('.ferr')).to_have_count(1)
+  consent.check()
+  page.route('**/api/leads',lambda route:route.fulfill(status=503,json={'error':'storage_unavailable'}),times=1)
+  submit.click()
+  expect(form.locator('[role=alert]')).to_be_visible()
+  expect(page.locator('#interest [role=status]')).to_have_count(0)
+  requests=[]
+  def track(request):
+   if request.url.endswith('/api/leads'): requests.append(request.post_data_json)
+  page.on('request',track)
+  with page.expect_response(lambda r:r.url.endswith('/api/leads')) as response:
+   form.evaluate('(f)=>{f.requestSubmit();f.requestSubmit()}')
+  assert response.value.status==201,f'Lead endpoint: {response.value.status} {response.value.text()}'
+  ref=response.value.json()['id']
+  assert re.fullmatch('BN-[A-F0-9]{12}',ref)
+  expect(page.locator('#interest .mono')).to_have_text(ref)
+  stored=Path('.netlify/blobs-serve/entries/unlinked/site:bunyan-leads/requests')/ref
+  if stored.parent.exists():
+   record=json.loads(stored.read_text())
+   assert record['id']==ref and record['lang']==lang and record['consent']['pdpl']
+   assert record['data']==requests[0]['data']
+  page.remove_listener('request',track)
+  assert len(requests)==1 and requests[0]['type']=='investor'
+  assert requests[0]['data']['interest']==['fractional','unit']
+  assert requests[0]['data']['city']==['riyadh','jeddah']
+  checks+=10
 
  for lang in ['en','ar']:
   demo=browser.new_page(viewport={'width':390,'height':900})

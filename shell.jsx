@@ -43,7 +43,7 @@ function Footer() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><a href="mailto:info@bunyan.capital" dir="ltr" style={{ alignSelf: 'flex-start' }}>info@bunyan.capital</a><span dir="ltr" style={{ alignSelf: 'flex-start' }}>bunyan.capital</span></div>
         </div>
         <div className="ftr-col"><span className="label">{t('Platform', 'المنصة')}</span><a href={h('build')}>{t('Bunyan Build', 'بنيان بيلد')}</a></div>
-        <div className="ftr-col"><span className="label">{t('Work with us', 'تعاون معنا')}</span><a href={h('institutions')}>{t('Licensed institutions', 'المؤسسات المرخّصة')}</a><a href={h('brokers')}>{t('Broker programme', 'برنامج الوسطاء')}</a></div>
+        <div className="ftr-col"><span className="label">{t('Work with us', 'تعاون معنا')}</span><a href={h('institutions')}>{t('Licensed institutions', 'المؤسسات المرخّصة')}</a><a href={h('brokers')}>{t('Broker programme', 'برنامج الوسطاء')}</a><a href={h('interest')} onClick={scrollToInterest}>{t('Register Investor Interest', 'تسجيل اهتمام مستثمر')}</a></div>
         <div className="ftr-col"><span className="label">{t('Bunyan', 'بنيان')}</span><a href={h('about')}>{t('About', 'عن بنيان')}</a><a href={h('privacy')}>{t('Privacy', 'الخصوصية')}</a></div>
       </div>
       <p className="small" style={{ color: 'var(--slate-300)', paddingBottom: 20, maxWidth: 820 }}>{t('Projects are offered as Real Estate Contributions under REGA rules, through institutions licensed by the CMA. Bunyan does not receive or hold investor funds.', 'تُطرح المشاريع عبر المساهمات العقارية وفق أنظمة الهيئة العامة للعقار، ومن خلال مؤسسات مرخّصة من هيئة السوق المالية. لا يستلم بنيان أموال المستثمرين ولا يحتفظ بها.')}</p>
@@ -111,22 +111,48 @@ function RolePicker({ onClose }) {
   </Sheet>;
 }
 
-const LEAD_TYPES = {
-  institution: { en: 'Partner with Bunyan', ar: 'الشراكة مع بنيان', fields: [['org', 'Institution', 'اسم المؤسسة'], ['licence', 'CMA licence number', 'رقم ترخيص هيئة السوق المالية'], ['name', 'Contact name', 'اسم المسؤول'], ['title', 'Role', 'المنصب'], ['email', 'Work email', 'البريد الإلكتروني للعمل', 'email'], ['mobile', 'Mobile', 'رقم الجوال', 'tel'], ['note', 'Mandate or area of interest', 'مجال الاهتمام', 'area', true]] },
-  broker: { en: 'Join the broker programme', ar: 'الانضمام إلى برنامج الوسطاء', fields: [['name', 'Full name', 'الاسم الكامل'], ['fal', 'REGA FAL licence number', 'رقم رخصة فال من الهيئة العامة للعقار'], ['firm', 'Brokerage (optional)', 'المنشأة (اختياري)', 'text', true], ['mobile', 'Mobile', 'رقم الجوال', 'tel'], ['email', 'Email', 'البريد الإلكتروني', 'email'], ['city', 'City', 'المدينة']] },
-};
+const INVESTOR_FIELDS = [
+  ['name', 'Full Name', 'الاسم الكامل'],
+  ['email', 'Email Address', 'البريد الإلكتروني', 'email'],
+  ['mobile', 'Mobile Number (Optional)', 'رقم الجوال (اختياري)', 'tel', true],
+  ['ticket', 'Expected Investment Size', 'حجم الاستثمار المتوقع', 'choice', false, [
+    ['500-10k', 'SAR 500 – 10,000', '٥٠٠ – ١٠ آلاف ريال'],
+    ['10k-100k', 'SAR 10,000 – 100,000', '١٠ آلاف – ١٠٠ ألف ريال'],
+    ['100k-1m', 'SAR 100,000 – 1,000,000', '١٠٠ ألف – مليون ريال'],
+    ['1m+', 'More than SAR 1,000,000', 'أكثر من مليون ريال']]
+  ],
+  ['interest', 'Which types of real estate investment interest you?', 'ما أنواع الاستثمار العقاري التي تهمك؟', 'multi', false, [
+    ['fractional', 'Fractional investment in a real estate project', 'حصة استثمارية في مشروع عقاري'],
+    ['unit', 'Ownership of an entire property unit', 'تملّك وحدة عقارية كاملة'],
+    ['fund', 'Real estate investment fund', 'صندوق استثماري عقاري']]
+  ],
+  ['city', 'Preferred Cities (Optional)', 'المدن التي تهمك (اختياري)', 'multi', true, [
+    ['riyadh', 'Riyadh', 'الرياض'],
+    ['jeddah', 'Jeddah', 'جدة'],
+    ['makkah', 'Makkah', 'مكة المكرمة'],
+    ['madinah', 'Madinah', 'المدينة المنورة'],
+    ['dammam', 'Dammam', 'الدمام'],
+    ['khobar', 'Al Khobar', 'الخبر'],
+    ['dhahran', 'Dhahran', 'الظهران'],
+    ['abha', 'Abha', 'أبها'],
+    ['tabuk', 'Tabuk', 'تبوك'],
+    ['other', 'Other', 'أخرى']]
+  ]
+];
 
-function LeadForm({ type, onDone }) {
-  const t = useT(); const l = useLang(); const h = useHref(); const cfg = LEAD_TYPES[type];
+function LeadForm() {
+  const t = useT(); const l = useLang(); const h = useHref(); const type = 'investor';
   const [v, setV] = React.useState({}); const [err, setErr] = React.useState({}); const [consent, setConsent] = React.useState(false); const [done, setDone] = React.useState(null);
   const [sending, setSending] = React.useState(false);
   const [website, setWebsite] = React.useState('');
+  const pending = React.useRef(false);
   const submit = async (e) => {
     e.preventDefault(); const er = {};
-    cfg.fields.forEach(([k, , , ty, opt]) => { const x = (v[k] || '').trim(); if (!opt && !x) er[k] = t('Required', 'مطلوب'); else if (ty === 'email' && x && !/^\S+@\S+\.\S+$/.test(x)) er[k] = t('Enter a valid email', 'أدخل بريدًا صحيحًا'); });
+    INVESTOR_FIELDS.forEach(([k, , , ty, opt]) => { const raw = v[k]; const x = Array.isArray(raw) ? raw.join(',') : (raw || '').trim(); if (!opt && !x) er[k] = t('Required', 'مطلوب'); else if (ty === 'email' && x && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) er[k] = t('Enter a valid email', 'أدخل بريدًا صحيحًا'); });
     if (!consent) er.consent = t('Consent is required to submit', 'الموافقة مطلوبة للإرسال');
     setErr(er); if (Object.keys(er).length) return;
-    if (sending) return;
+    if (pending.current) return;
+    pending.current = true;
     setSending(true);
     try {
       const response = await fetch('/api/leads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type, lang:l, data:v, consent:true, website}), signal:AbortSignal.timeout(15000)});
@@ -134,38 +160,48 @@ function LeadForm({ type, onDone }) {
       if (!response.ok || !/^BN-[A-F0-9]{12}$/.test(result.id || '')) throw new Error('submission');
       setDone(result.id);
     } catch {
-      setErr({submit:t('Your request could not be sent. Please try again or email info@bunyan.capital.', 'تعذّر إرسال طلبك. يُرجى المحاولة مجددًا أو مراسلتنا على info@bunyan.capital.')});
-    } finally { setSending(false); }
+      setErr({submit:t('We could not register your interest. Please try again or contact us by email.', 'تعذّر تسجيل اهتمامك. يُرجى المحاولة مرة أخرى أو التواصل معنا عبر البريد الإلكتروني.')});
+      pending.current = false;
+      setSending(false);
+    }
   };
-  if (done) return <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBlock: 8 }}>
+  const confirmation = React.useRef(null);
+  React.useEffect(() => {
+    if (done) confirmation.current?.focus();
+  }, [done]);
+  if (done) return <div ref={confirmation} tabIndex={-1} role="status" style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBlock: 8 }}>
     <span className="badge b-success" style={{ alignSelf: 'flex-start' }}>{t('Received', 'تم الاستلام')}</span>
-    <h3 className="h-2">{t('Your interest request has been created', 'تم إنشاء طلب اهتمامك')}</h3>
-    <p className="muted">{t('A member of the Bunyan team will contact you within three working days.', 'سيتواصل معك أحد أعضاء فريق بنيان خلال ثلاثة أيام عمل.')}</p>
-    <div className="ev-row card" style={{ padding: 14 }}><span className="muted small">{t('Reference', 'الرقم المرجعي')}</span><span className="mono">{done}</span></div>
-    {onDone && <button className="btn btn-secondary" onClick={onDone}>{t('Close', 'إغلاق')}</button>}
+    <h3 className="h-2">{t('Your Interest Has Been Registered', 'تم تسجيل اهتمامك بنجاح')}</h3>
+    <p className="muted">{t('Thank you for your interest in Bunyan. We have received your details and recorded your investment preferences.', 'شكرًا لاهتمامك ببنيان. تم استلام بياناتك وتسجيل اهتماماتك الاستثمارية.')}</p>
+    <div className="ev-row card" style={{ padding: 14 }}><span className="muted small">{t('Reference Number', 'الرقم المرجعي')}</span><span className="mono">{done}</span></div>
   </div>;
   return <form onSubmit={submit} noValidate className="form-grid">
     <div className="honey" aria-hidden="true"><label htmlFor={'website-'+type}>Website</label><input id={'website-'+type} tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)} /></div>
-    {cfg.fields.map(([k, en, ar, ty]) => <div key={k} className={'field' + (ty === 'area' ? ' full' : '')}>
+    {INVESTOR_FIELDS.map(([k, en, ar, ty, opt, opts]) => <div key={k} className={'field' + (ty === 'choice' || ty === 'multi' ? ' full' : '')}>
       <label htmlFor={'f-' + k}>{t(en, ar)}</label>
-      {ty === 'area' ? <textarea id={'f-' + k} className="inp" value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })}></textarea>
-        : <input id={'f-' + k} className={'inp' + (err[k] ? ' err' : '')} type={ty || 'text'} dir={ty === 'tel' || ty === 'email' ? 'ltr' : undefined} style={ty === 'tel' || ty === 'email' ? { textAlign: l === 'ar' ? 'right' : 'left' } : null} value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}
+      {ty === 'choice' || ty === 'multi' ? <div id={'f-' + k} className="chips" role="group" aria-label={t(en, ar)}>{opts.map(([val, oen, oar]) => { const sel = ty === 'multi' ? (v[k] || []).includes(val) : v[k] === val; return <button type="button" key={val} aria-pressed={sel} className={'btn chip' + (sel ? ' on' : '')} onClick={() => setV({ ...v, [k]: ty === 'multi' ? (sel ? v[k].filter((x) => x !== val) : [...(v[k] || []), val]) : val })}>{sel && <span className="chk-ic" aria-hidden="true"></span>}{t(oen, oar)}</button>; })}</div>
+        : <input required={!opt} placeholder={ty === 'tel' ? '+966 5X XXX XXXX' : undefined} id={'f-' + k} className={'inp' + (err[k] ? ' err' : '')} type={ty || 'text'} dir={ty === 'tel' || ty === 'email' ? 'ltr' : undefined} style={ty === 'tel' || ty === 'email' ? { textAlign: l === 'ar' ? 'right' : 'left' } : null} value={v[k] || ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} />}
       {err[k] && <span className="ferr">{err[k]}</span>}
     </div>)}
     <div className="full field">
-      <label className="chk"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{t('I agree that Bunyan may process the personal data above to respond to this request, in line with the Personal Data Protection Law (PDPL) and the ', 'أوافق على أن يعالج بنيان البيانات الشخصية أعلاه للرد على هذا الطلب، وفق نظام حماية البيانات الشخصية و')}<a href={h('privacy')} target="_blank">{t('privacy notice', 'إشعار الخصوصية')}</a>.</span></label>
+      <label className="chk"><input required type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{t('I agree that Bunyan may process my personal data to register my interest and contact me regarding my request, in accordance with the Personal Data Protection Law and the ', 'أوافق على معالجة بياناتي الشخصية من قِبل بنيان لأغراض تسجيل الاهتمام والتواصل معي بشأن طلبي، وفق نظام حماية البيانات الشخصية و')}<a href={h('privacy')} target="_blank" rel="noopener noreferrer">{t('privacy notice', 'إشعار الخصوصية')}</a>.</span></label>
       {err.consent && <span className="ferr">{err.consent}</span>}
     </div>
     {err.submit && <p className="ferr full" role="alert">{err.submit}</p>}
-    <div className="full"><button className="btn btn-primary btn-lg" disabled={sending} aria-busy={sending} type="submit" style={{ width: '100%' }}>{t('Submit', 'إرسال')}</button></div>
+    <div className="full"><button className="btn btn-primary btn-lg" disabled={sending} aria-busy={sending} type="submit" style={{ width: '100%' }}>{t('Register Your Interest', 'سجّل اهتمامك')}</button></div>
   </form>;
 }
 
-const APPLY_URL = 'https://waslcapital.netlify.app';
+const APPLICATIONS = {
+  developer: 'https://waslcapital.netlify.app/',
+  broker: 'https://waslcapital.netlify.app/brokers.html',
+  institution: 'https://waslcapital.netlify.app/cmi.html',
+};
+const APPLY_URL = APPLICATIONS.developer;
 const LIVE_URL = { app: 'https://bunyan.capital/sign-in', build: 'https://wasl.capital/sign-in' };
 function PrepareBtn({ cls = 'btn btn-primary btn-lg' }) {
   const t = useT();
-  return <a className={cls} href={APPLY_URL} target="_blank" rel="noopener">{t('Apply', 'قدّم مشروعك')}<Icon name="arrow-up-right" flip /></a>;
+  return <a className={cls} href={APPLY_URL} target="_blank" rel="noopener noreferrer">{t('Submit Your Project', 'قدّم مشروعك')}<Icon name="arrow-up-right" flip /></a>;
 }
 
 Object.assign(window, { LIVE_URL, Header, Footer, RolePicker, LeadForm, SignInCtx, RegulatoryDisclaimer, ROLES, PrepareBtn, APPLY_URL, Sheet, DISCLAIMER_EN, DISCLAIMER_AR });

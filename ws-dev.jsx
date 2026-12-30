@@ -52,7 +52,7 @@ function DevWorkspace() {
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
       <div><span className="label">{t('Developer workspace', 'مساحة المطور')}</span><h1 className="h-1">{t('Your projects', 'مشاريعك')}</h1></div>
-      <a className="btn btn-primary" href={APPLY_URL} target="_blank" rel="noopener"><Icon name="plus" />{t('Add a project', 'أضف مشروع')}</a>
+      <a className="btn btn-primary" href={APPLY_URL} target="_blank" rel="noopener noreferrer"><Icon name="plus" />{t('Add a project', 'أضف مشروع')}</a>
     </div>
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))' }}>
       <DevStat label={t('Active projects', 'المشاريع النشطة')} value={<Num n={8} />} />
