@@ -37,7 +37,7 @@ function Home() {
   ];
   const storeys = [
     { lEn: 'Ground', lAr: 'الأرضي', en: 'The developer prepares', ar: 'المطور يجهّز', dEn: 'Bunyan Build puts the file together: title, permits, feasibility, valuation and track record.', dAr: 'بنيان بيلد يجمع الملف كاملًا: الصك والتراخيص والجدوى والتقييم وسجل الأعمال.' },
-    { lEn: 'Floor 1', lAr: 'الطابق ١', en: 'A licensed institution reviews', ar: 'مؤسسة مرخصة تراجع', dEn: 'The institution reviews the file in a deal room and decides whether to offer it.', dAr: 'المؤسسة تراجع الملف في غرفة الصفقة وتقرر الطرح.' },
+    { lEn: 'Floor 1', lAr: 'الطابق ١', en: 'A licensed institution reviews', ar: 'مؤسسة مرخصة تراجع', dEn: 'The institution reviews the file and decides whether to offer it.', dAr: 'تراجع المؤسسة الملف وتقرر الطرح.' },
     { lEn: 'Floor 2', lAr: 'الطابق ٢', en: 'The institution offers', ar: 'المؤسسة تطرح', dEn: 'The licensed institution offers the contribution through its own channels, and investors subscribe with it.', dAr: 'تطرح المؤسسة المرخّصة المساهمة العقارية عبر قنواتها، ويشترك المستثمرون لديها.' },
     { lEn: 'Floor 3', lAr: 'الطابق ٣', en: 'Each stage is documented', ar: 'كل مرحلة موثقة', dEn: 'Inspector report, Shariah approval and financial approval for every floor, all recorded in Bunyan.', dAr: 'تقرير المعاين والاعتماد الشرعي والاعتماد المالي لكل طابق، وتُسجَّل في بنيان.' },
     { lEn: 'Roof', lAr: 'السطح', en: 'Release after sign-off', ar: 'الصرف بعد الاعتماد', dEn: 'The floor’s amount is released from the escrow account under the offering terms, and the sign-off record is visible to the institution and its investors.', dAr: 'يُصرف مبلغ الطابق من حساب الضمان وفق شروط الطرح، ويظهر سجل الاعتماد للمؤسسة ومستثمريها.', top: true },
