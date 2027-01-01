@@ -5,20 +5,27 @@ function DemoBanner() {
 
 function AppBar({ product, demo = false }) {
   const t = useT(); const h = useHref(); const l = useLang(); const role = ROLES.find((r) => r.k === Session.role());
-  return <header className="hdr">{demo && <DemoBanner />}<div className="wrap hdr-in">
+  const openDemo = React.useContext(DemoCtx);
+  const reset = () => {
+    sessionStorage.removeItem('bunyan.holdings');
+    localStorage.removeItem('bunyan.holdings'); // legacy demo data only
+    location.reload();
+  };
+  return <>{demo && <DemoBanner />}<header className="hdr demo-header"><div className="wrap hdr-in">
     <a href={h('')}><Logo /></a>
     <span className="label app-prod" style={{ paddingInlineStart: 12, borderInlineStart: '1px solid var(--line-strong)' }}>{product === 'build' ? t('Bunyan Build', 'بنيان بيلد') : t('Bunyan app', 'تطبيق بنيان')}</span>
     <div className="hdr-end">
       <a className="lang" href={href(l === 'ar' ? 'en' : 'ar', location.hash.split('/').slice(2).join('/'))}>{l === 'ar' ? 'English' : 'العربية'}</a>
-      {role && <span className="badge b-neutral" style={{ display: 'none' }}>{t(role.en, role.ar)}</span>}
       {role ? <a className="btn btn-secondary" href={h('')} onClick={() => Session.clear()} style={{ height: 36 }}>{t('Exit demo', 'إنهاء العرض')}</a> : null}
     </div>
   </div>
     {demo && role && <nav className="wrap demo-nav" aria-label={t('Demo navigation', 'التنقل في النموذج التوضيحي')}>
       <a href={h('projects')}>{t('Example projects', 'أمثلة المشاريع')}</a>
       <a href={h('app/portfolio')}>{t('Investor view', 'واجهة المستثمر')}</a>
+      <button type="button" onClick={openDemo}>{t('Switch demo role', 'تغيير الدور التجريبي')}</button>
+      <button type="button" onClick={reset}>{t('Reset demo', 'إعادة ضبط العرض')}</button>
     </nav>}
-  </header>;
+  </header></>;
 }
 function AppFooter() {
   const t = useT();
@@ -36,7 +43,7 @@ function AppProject({ id }) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><StatusChip p={p} /><span className="label">{t(p.cityEn, p.cityAr)} · {t(p.typeEn, p.typeAr)}</span></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <h1 className="h-1">{t(p.en, p.ar)}</h1>
-          {p.open ? <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className="small muted">{t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')}</span>{cta}</div>
+          {p.open ? <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><span className="small muted">{t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')}</span>{cta}</div>
             : <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><span className="badge b-neutral" style={{ alignSelf: 'flex-start' }}>{t('Example: offering closed', 'مثال: أُغلق الطرح')}</span><span className="small muted">{t('The offering closed and construction has started.', 'انتهى الطرح وبدأ التنفيذ.')}</span></div>}
         </div>
       </section>
@@ -51,13 +58,13 @@ function AppProject({ id }) {
           </div>
           <div><h2 className="h-3" style={{ marginBottom: 12 }}>{t('Documents', 'المستندات')}</h2><DocList p={p} keys={['memo', 'valuation', 'shariah']} /></div>
         </div>
-        <div className="card" style={{ padding: 20, position: 'sticky', top: 100 }}>
+        <div className="card" style={{ padding: 20 }}>
           <h2 className="h-3" style={{ marginBottom: 4 }}>{t('Floors and approvals', 'الطوابق والاعتمادات')}</h2>
           <p className="small muted" style={{ marginBottom: 16 }}>{t('Tap a floor to see its amount and documents.', 'اضغط على أي طابق لعرض مبلغه ومستنداته.')}</p>
           <FloorLedger p={p} openFirst />
         </div>
       </section>
-      <div className="wrap"><p className="small muted">{t('Each approval is written to a digital record. Once written, it cannot be changed.', 'كل اعتماد يُحفظ في سجل رقمي، وبعد حفظه لا يمكن تعديله.')}</p><DemoNote /></div>
+      <div className="wrap"><p className="small muted">{t('These sample records illustrate the approval sequence for each floor.', 'توضّح هذه السجلات التجريبية تسلسل الاعتمادات لكل طابق.')}</p><DemoNote /></div>
       {cta && <div className="sticky-cta">{cta}</div>}
     </main><AppFooter /></>;
 }
@@ -82,9 +89,9 @@ function Portfolio() {
       <div className="split" style={{ gap: 16 }}>
         <div className="card band-ink" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14, border: 0 }}>
           <span className="label">{t('Total subscribed', 'إجمالي المساهمات')}</span>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}><span className="mono" style={{ color: 'var(--sand-500)' }}>SAR</span><span style={{ fontSize: 40, fontWeight: 600, fontFamily: 'Sora' }}>{total.toLocaleString('en')}</span></div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}><span className="mono" style={{ color: 'var(--sand-500)' }}>SAR</span><span style={{ fontSize: 'clamp(20px, 6vw, 40px)', fontWeight: 600, fontFamily: 'Sora', direction: 'ltr' }}>{total.toLocaleString('en')}</span></div>
           <div className="small"><Num n={holdings.length} /> {t('projects', 'مشاريع')}</div>
-          <p className="small" style={{ color: 'var(--slate-500)' }}>{t('Returns are expected, not guaranteed. See each offering memorandum.', 'العوائد متوقعة وغير مضمونة. راجع نشرة كل طرح.')}</p>
+          <p className="small" style={{ color: 'var(--slate-200)' }}>{t('Returns are expected, not guaranteed. See each offering memorandum.', 'العوائد متوقعة وغير مضمونة. راجع نشرة كل طرح.')}</p>
         </div>
         <div className="card" style={{ padding: 20 }}>
           <span className="label">{t('Activity', 'آخر التحديثات')}</span>
@@ -97,7 +104,7 @@ function Portfolio() {
       <h2 className="h-2" style={{ marginTop: 8 }}>{t('Holdings', 'استثماراتك')}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {holdings.map(({ p, n, st }) => <a key={p.id} className="card pcard" href={h('app/projects/' + p.id)} style={{ flexDirection: 'row', alignItems: 'stretch' }}>
-          <div className="media" style={{ width: 120, flex: 'none', aspectRatio: 'auto' }}><Photo src={p.img} alt="" /></div>
+          <div className="media" style={{ width: 'min(30%,120px)', flex: 'none', aspectRatio: 'auto' }}><Photo src={p.img} alt="" /></div>
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10, flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 600 }}>{t(p.en, p.ar)}</span><span className={'badge ' + (st === 'active' ? 'b-success' : 'b-pending')}>{st === 'active' ? t('Active', 'نشط') : t('Pending allocation', 'بانتظار التخصيص')}</span></div>
             <Courses total={p.floors} done={p.done} cur={p.done > 0} />
@@ -110,7 +117,7 @@ function Portfolio() {
         <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}>{offers.map((x) => <div key={x.id} className="card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <div className="media" style={{ aspectRatio: '16/9' }}><Photo src={x.img} alt="" /></div>
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}><StatusChip p={x} /><b>{t(x.en, x.ar)}</b><span className="small muted">{t(x.cityEn, x.cityAr)} · {sarM(x.size)} · {t('Minimum set by the offering', 'الحد الأدنى يحدّده الطرح')}</span>
-            <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 8 }}><a className="btn btn-primary" href={h('app/invest/' + x.id)}>{t('Subscribe with the institution', 'الاشتراك لدى المؤسسة')}</a><a className="btn btn-ghost" href={h('app/projects/' + x.id)}>{t('Details', 'التفاصيل')}</a></div></div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 'auto', paddingTop: 8 }}><a className="btn btn-primary" href={h('app/invest/' + x.id)}>{t('Subscribe with the institution', 'الاشتراك لدى المؤسسة')}</a><a className="btn btn-ghost" href={h('app/projects/' + x.id)}>{t('Details', 'التفاصيل')}</a></div></div>
         </div>)}</div>
       </div>}
       <DemoNote />

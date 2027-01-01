@@ -1,9 +1,10 @@
-import {accountIsComplete,notifyAccount} from '../../server/accounts.mjs';
+import {notifyAccount} from '../../server/accounts.mjs';
 
 export default {
  // Runs when an account is requested, before it is stored.
  userValidate(event) {
-  if(!accountIsComplete(event.user)) return event.deny();
+  // Legacy Netlify Identity registrations are retired, including direct requests.
+  return event.deny();
  },
  // Runs once the email address is confirmed.
  async userSignup(event) {

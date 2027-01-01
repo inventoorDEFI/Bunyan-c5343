@@ -58,7 +58,7 @@ function ledgerFor(p) {
   for (let i = 1; i <= p.floors; i++) {
     let state = 'planned';
     if (i < p.done) state = 'released'; else if (i === p.done) state = 'verified'; else if (i === p.done + 1 && p.done > 0) state = 'current';
-    const d = new Date(2026, 9 - (p.done - i) * 2, 12);
+    const d = new Date(Date.UTC(2026, 9 - (p.done - i) * 2, 12));
     rows.push({ n: i, state, date: d.toISOString().slice(0, 10), tx: 'GC' + (p.id.length * 7919 + i * 104729).toString(36).toUpperCase().padStart(6, 'X') + '…' + (i * 37 + 11).toString(16).toUpperCase(), tranche: Math.round(total / p.floors / 1000) * 1000 });
   }
   return rows;
@@ -76,7 +76,7 @@ function FloorLedger({ p, openFirst, lg, rise, interactive = true }) {
     <div className={'parapet ' + (lg ? '' : 'sm')}></div>
     <div className={'ledger' + (lg ? ' ledger-lg' : '') + (rise ? ' rise' : '')} style={{ marginTop: 3 }}>
       {rows.map((r, ri) => <React.Fragment key={r.n}>
-        <button className={'floor ' + r.state} onClick={() => interactive && setOpen(open === r.n ? null : r.n)} aria-expanded={open === r.n} style={rise ? { animationDelay: (rows.length - ri) * 110 + 'ms' } : null}>
+        <button disabled={!interactive} className={'floor ' + r.state} onClick={() => interactive && setOpen(open === r.n ? null : r.n)} aria-expanded={open === r.n} style={rise ? { animationDelay: (rows.length - ri) * 110 + 'ms' } : null}>
           <span className="fl-n">F{String(r.n).padStart(2, '0')}</span>
           <span className="fl-t">{lbl[r.state]}<span className="fl-s mono" style={{ display: 'block' }}>SAR {r.tranche.toLocaleString('en')}</span></span>
           <span className="sigs" title={t('Inspector report · Shariah approval · Financial approval', 'تقرير المعاين · الاعتماد الشرعي · الاعتماد المالي')}>{apprDone(r.state).map((s, i) => <i key={i} className={s ? 'on' : ''}></i>)}</span>
@@ -94,7 +94,7 @@ function FloorLedger({ p, openFirst, lg, rise, interactive = true }) {
     <div className="plinth"></div>
     <div className="small muted" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
       <span className="sigs" style={{ color: 'var(--teal-600)' }}><i className="on"></i><i className="on"></i><i className="on"></i></span>
-      <span>{t('Inspector report, Shariah approval, financial approval. Every approval is recorded and cannot be edited.', 'تقرير المعاين، الاعتماد الشرعي، الاعتماد المالي. كل اعتماد مسجل بشكل لا يمكن تعديله.')}</span>
+      <span>{t('Inspector report, Shariah approval, financial approval. Select a completed step to preview its sample document.', 'تقرير المعاين، الاعتماد الشرعي، الاعتماد المالي. اختر خطوة مكتملة لمعاينة مستندها التجريبي.')}</span>
     </div>
   </div>;
 }
@@ -125,17 +125,34 @@ function ProjectCard({ p }) {
 
 function ProjectRail({ items }) {
   const t = useT(); const ref = React.useRef(); const [idx, setIdx] = React.useState(0); const l = useLang();
-  const step = (d) => { const el = ref.current; const w = el.firstChild.getBoundingClientRect().width + 16; el.scrollBy({ left: d * w * (l === 'ar' ? -1 : 1), behavior: 'smooth' }); };
-  const onScroll = () => { const el = ref.current; const w = el.firstChild.getBoundingClientRect().width + 16; setIdx(Math.round(Math.abs(el.scrollLeft) / w)); };
+  const [last, setLast] = React.useState(0);
+  const stride = (el) => el.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap);
+  const step = (d) => {
+    const el = ref.current;
+    el.scrollBy({ left: d * stride(el) * (l === 'ar' ? -1 : 1), behavior: 'smooth' });
+  };
+  const onScroll = React.useCallback(() => {
+    const el = ref.current;
+    if (!el?.firstElementChild) return;
+    const width = stride(el);
+    setIdx(Math.round(Math.abs(el.scrollLeft) / width));
+    setLast(Math.round((el.scrollWidth - el.clientWidth) / width));
+  }, []);
+  React.useEffect(() => {
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(ref.current);
+    if (ref.current.firstElementChild) observer.observe(ref.current.firstElementChild);
+    return () => observer.disconnect();
+  }, [items.length, onScroll]);
   return <div>
     <div className="rail" ref={ref} onScroll={onScroll}>{items.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
-      <div className="dots">{items.map((_, i) => <i key={i} className={i === idx ? 'on' : ''}></i>)}</div>
+    {last > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
+      <div className="dots">{items.slice(0, last + 1).map((_, i) => <i key={i} className={i === idx ? 'on' : ''}></i>)}</div>
       <div className="rail-ctl">
-        <button className="icbtn" aria-label={t('Previous', 'السابق')} onClick={() => step(-1)}><Icon name="chevron-left" flip /></button>
-        <button className="icbtn" aria-label={t('Next', 'التالي')} onClick={() => step(1)}><Icon name="chevron-right" flip /></button>
+        <button className="icbtn" disabled={idx === 0} aria-label={t('Previous', 'السابق')} onClick={() => step(-1)}><Icon name="chevron-left" flip /></button>
+        <button className="icbtn" disabled={idx === last} aria-label={t('Next', 'التالي')} onClick={() => step(1)}><Icon name="chevron-right" flip /></button>
       </div>
-    </div>
+    </div>}
   </div>;
 }
 

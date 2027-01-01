@@ -59,8 +59,11 @@ test('notification transport retries server rejection with only the saved receip
  assert.deepEqual(calls[0],calls[1]);
 });
 
+import identity from '../netlify/functions/identity.mjs';
 import {accountIsComplete,notifyAccount} from '../server/accounts.mjs';
 const account={id:'0123456789ab',userMetadata:{account_type:'institution',org:'Example',licence:'123',full_name:'Test',title:'Director',mobile:'0500000000',consent:{version:'privacy-2027-01',at:'2027-01-01T00:00:00Z'}}};
 test('institution requests also send a reference-only notification',async()=>{const sent=[];await storeLead({setJSON:async()=>{}},{type:'institution',id:'BN-1',createdAt:'x',data:{email:'a@b.c'}},production,'alerts',async r=>sent.push(r));assert.deepEqual(sent,[{id:'BN-1',createdAt:'x'}]);});
 test('accounts need institution details and consent',()=>{assert.ok(accountIsComplete(account));assert.ok(accountIsComplete({invitedAt:'x'}));for(const patch of [{org:' '},{licence:undefined},{consent:undefined},{account_type:'other'},{title:'a'.repeat(201)}]) assert.ok(!accountIsComplete({userMetadata:{...account.userMetadata,...patch}}));assert.ok(!accountIsComplete({}));});
 test('account notification carries no personal data and never throws',async t=>{const sent=[];await notifyAccount(account,'alerts',async r=>sent.push(r));assert.equal(sent[0].id,'ACCOUNT-01234567');assert.deepEqual(Object.keys(sent[0]),['id','createdAt']);t.mock.method(console,'error',()=>{});await notifyAccount(account,'alerts',async()=>{throw Error();});});
+
+test('legacy Identity never registers a public institution',()=>assert.equal(identity.userValidate({user:account,deny:()=>false}),false));

@@ -46,3 +46,5 @@ html[dir=rtl] .h-display{font-size:clamp(34px,4.3vw,64px);line-height:1.6;letter
 .auth-card .tabs a{flex:1;justify-content:center;text-decoration:none}
 .auth-demo{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 @media(max-width:560px){.auth-card{padding:22px}}
+.institution-actions{display:flex;flex-wrap:wrap;gap:12px}
+.institution-actions .btn,.band-ink .btn{white-space:normal;text-align:center;height:auto;min-height:48px;padding-block:10px}

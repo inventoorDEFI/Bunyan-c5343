@@ -8,6 +8,7 @@
 <title>Bunyan · بنيان</title>
 <link rel="icon" href="assets/logo/bunyan-mark.svg">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="accounts.css">
 <style>
 .track{display:grid;gap:16px;grid-template-columns:1fr}
 .track-col{display:flex;flex-direction:column;gap:12px}
@@ -83,7 +84,11 @@ function Site() {
     else if (b === 'invest') page = <Invest id={c} />;
     else page = <RoleHome product={a} roleKey={c} />;
   } else {
-    page = a === 'apply' ? <ApplicationPage type={b} /> : ({ build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy />, 'sign-in': <InstitutionSignIn mode={b} />, account: <AccountPage /> })[a] || <Home />;
+    page = a === 'register' ? <InstitutionSignIn mode="new" />
+      : a === 'forgot-password' ? <InstitutionSignIn mode="forgot" />
+      : a === 'reset-password' ? <InstitutionSignIn mode="reset" />
+      : ['developer','institution'].includes(a) && b === 'dashboard' ? <AccountPage expected={a} />
+      : a === 'apply' ? <ApplicationPage type={b} /> : ({ build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy />, 'sign-in': <InstitutionSignIn mode={b} />, account: <AccountPage /> })[a] || <Home />;
   }
   return <LangCtx.Provider value={lang}>
     <AuthCtx.Provider value={user}><DemoCtx.Provider value={() => setDemoOpen(true)}>

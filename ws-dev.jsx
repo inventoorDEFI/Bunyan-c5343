@@ -17,7 +17,7 @@ function CapitalProcess({ at }) {
 
 function DevProject({ d, back }) {
   const t = useT(); const [tab, setTab] = React.useState('overview');
-  const tabs = [['overview', 'Overview', 'نظرة عامة'], ['readiness', 'Readiness', 'الجاهزية'], ['financials', 'Financials', 'المالية'], ['property', 'Property', 'العقار'], ['governance', 'Governance', 'الحوكمة'], ['documents', 'Documents', 'المستندات'], ['activity', 'Activity', 'النشاط'], ['ops', 'Operations', 'التشغيل', true]];
+  const tabs = [['overview', 'Overview', 'نظرة عامة'], ['readiness', 'Readiness', 'الجاهزية'], ['financials', 'Financials', 'المالية'], ['property', 'Property', 'العقار'], ['governance', 'Governance', 'الحوكمة'], ['documents', 'Documents', 'المستندات'], ['activity', 'Activity', 'النشاط'], ['ops', 'Milestones', 'مراحل التنفيذ']];
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
     <button className="crumb" style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0, font: 'inherit' }} onClick={back}><Icon name="arrow-left" size={16} flip />{t('Project register', 'سجل المشاريع')}</button>
     <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -42,17 +42,18 @@ function DevProject({ d, back }) {
     {tab === 'governance' && <GovMatrix />}
     {tab === 'documents' && <DocRegister d={d} />}
     {tab === 'activity' && <Activity items={[['2026-10-21', 'Readiness score updated to ' + d.score, 'تحديث درجة الجاهزية إلى ' + arNum(d.score)], ['2026-10-18', 'Contractor agreement draft uploaded', 'رفع مسودة عقد المقاول'], ['2026-10-09', 'Valuation flagged as older than six months', 'تنبيه: التقييم أقدم من ستة أشهر'], ['2026-09-30', 'Feasibility study accepted', 'قبول دراسة الجدوى'], ['2026-09-12', 'Project created', 'إنشاء المشروع']]} />}
-    {tab === 'ops' && <div className="card" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', textAlign: 'center' }}><Icon name="lock" size={28} style={{ color: 'var(--text-muted)' }} /><h2 className="h-3">{t('Operations are locked', 'التشغيل مقفل')}</h2><p className="muted" style={{ maxWidth: 420 }}>{t('Operations open once closing is confirmed by the licensed participants. Floor reports and approvals then appear here.', 'يفتح التشغيل بعد تأكيد الإغلاق من الأطراف المرخصة، وبعدها تظهر هنا تقارير الطوابق واعتماداتها.')}</p></div>}
+    {tab === 'ops' && <MilestonePreview d={d} />}
   </div>;
 }
 
 function DevWorkspace() {
   const t = useT(); const [sel, setSel] = React.useState(null);
+  React.useEffect(() => { window.scrollTo(0, 0); }, [sel]);
   if (sel) return <DevProject d={DEV_PROJECTS.find((x) => x.id === sel)} back={() => setSel(null)} />;
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
       <div><span className="label">{t('Developer workspace', 'مساحة المطور')}</span><h1 className="h-1">{t('Your projects', 'مشاريعك')}</h1></div>
-      <a className="btn btn-primary" href={APPLY_URL} target="_blank" rel="noopener noreferrer"><Icon name="plus" />{t('Add a project', 'أضف مشروع')}</a>
+      <a className="btn btn-primary" href={APPLY_URL} target="_blank" rel="noopener noreferrer"><Icon name="plus" />{t('Submit Your Project', 'قدّم مشروعك')}</a>
     </div>
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))' }}>
       <DevStat label={t('Active projects', 'المشاريع النشطة')} value={<Num n={8} />} />
@@ -61,7 +62,7 @@ function DevWorkspace() {
       <DevStat label={t('In preparation', 'قيد التجهيز')} value={<Num n={5} />} />
     </div>
     <h2 className="h-2">{t('Project register', 'سجل المشاريع')}</h2>
-    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))' }}>
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,300px),1fr))' }}>
       {DEV_PROJECTS.map((d) => <button key={d.id} className="card pcard" style={{ textAlign: 'start', font: 'inherit', cursor: 'pointer', padding: 18, gap: 12 }} onClick={() => setSel(d.id)}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}><div><span className="label">{t(d.cityEn, d.cityAr)} · {t(d.typeEn, d.typeAr)}</span><div style={{ fontWeight: 600, fontSize: 16 }}>{t(d.en, d.ar)}</div></div><span style={{ fontWeight: 600, fontSize: 20, color: d.score >= 80 ? 'var(--teal-700)' : d.score >= 65 ? 'var(--sand-700)' : 'var(--brick-600)' }}><Num n={d.score} /><span className="small muted">/<Num n={100} /></span></span></div>
         <div className={'meter' + (d.score < 65 ? ' low' : d.score < 80 ? ' warn' : '')}><i style={{ width: d.score + '%' }}></i></div>

@@ -1,60 +1,42 @@
-# Deploy Bunyan to Netlify
+# Bunyan production operations
 
-The official target is **bunyan.capital**. GoDaddy remains the domain registrar. This project is ready to build on Netlify; the custom domain is not live from this work session.
+Use the existing Netlify project lambent-chebakia-8bc17e, linked to inventoorDEFI/Bunyan-c5343 on main. Preserve the production build and function setting BUNYAN_INVESTOR_ALERT_FORM, Netlify form detection, receipt hook, domains and DNS. Investor records are in Netlify Blobs, bunyan-leads, requests/ followed by the reference. Only reference and timestamp go to the notification form. Check Forms for filtered receipts and leads function logs for delivery errors. Never use the static standalone preview as a deployment.
 
-## Recommended: import the GitHub repository
+Run npm ci, npm run build and npm test. For local tests use a clean unlinked checkout with no provider credentials. Run npm run dev -- --offline --internal-disable-edge-functions and then npm run test:browser, python3 scripts/layout.py and python3 scripts/demo-browser.py. This app has no edge functions. Browser submissions use only local Blobs. For rollback publish the previous known good deploy under Netlify Deploys and revert the affected commit before subsequent releases.
 
-1. In your Netlify account choose **Add new project → Import an existing project → GitHub** and select `inventoorDEFI/Bunyan`. The redesign is pushed to `main`.
-2. Use the branch containing this redesign. Netlify reads `netlify.toml`: build command `npm run build`, publish directory `dist`, functions directory `netlify/functions`, Node 22.
-3. Before production builds, enable Netlify form detection and set BUNYAN_INVESTOR_ALERT_FORM in the production build and function environments to a stable identifier of the form investor-alert- followed by 24 lowercase hexadecimal digits. Keep the same identifier across deploys. After the first deploy, configure a submission_created email notification scoped to that receipt form for info@bunyan.capital. Check that the hook is enabled and confirmed. Test submissions only in isolated Netlify Dev. The investor records remain in the bunyan-leads Blobs store under requests/. The notification contains only the reference and timestamp. Check the leads function logs for "Investor notification failed" and Netlify Forms for spam-filtered receipts. A notification failure does not undo a registration.
-4. In Netlify **Domain management**, add `bunyan.capital` and `www.bunyan.capital`; make `bunyan.capital` primary. Use the precise DNS targets Netlify shows for this project.
-5. In GoDaddy DNS, back up the existing zone. Update only the web records Netlify identifies. Preserve MX, SPF, DKIM, DMARC and other email records. Do not change nameservers unless intentionally migrating the complete DNS zone.
-6. Wait for DNS verification and Netlify's HTTPS certificate, then enforce HTTPS. Verify both domains, Arabic/English, forms, and mobile navigation over HTTPS. Retain the prior deployment for rollback.
+## Account provisioning
 
-**Do not use Netlify Drop for this project.** Uploading only the static `dist/` folder omits the server function used by contact forms. Use a Git import or the CLI with functions.
+The default build has no provider client or login controls. The retired Netlify Identity hook denies signup. Do not enable Netlify Identity. Use a dedicated Supabase project after approval of account access, data processing and storage region. Do not connect the external Wasl application database.
 
-## CLI alternative
+1. A verified owner should enable MFA for their Supabase dashboard login and grant the first explicitly approved, verified operator the least project access needed for Auth administration and SQL Editor. Use individual MFA-protected operator accounts. There is no public Bunyan administrator role. Never supply a privileged key to Netlify or a browser.
+2. Use an empty isolated test project first. Inspect existing tables, grants and auth triggers and back up before applying supabase/migrations/202701010001_bunyan.sql once as owner. Its trigger applies to all new Auth users. It creates a private schema with RLS and no API table access. Expose only public, never bunyan. Two authenticated, fixed-search-path functions return only authorized records or accept the caller's invitation. Check migration compatibility with auth.sessions and auth.users on the selected project. Existing users are not imported.
+3. Enable email/password signup and email confirmation, secure email change, minimum 12 characters with letters and numbers, provider rate limits and one-hour email OTP expiry. Disable anonymous and unused social providers. Use a verified SMTP sender and disable email click tracking. Set Site URL and exact redirect allowlist to https://bunyan.capital/ in production. Use a separate test origin in staging. Set the destination in the confirmation, invite and recovery email templates respectively to the following URLs, using the same origin as Site URL. Keep template wording bilingual. Do not use implicit access tokens in fragments.
 
-From the project root, with Node 22 or newer:
-
-```sh
-npm ci
-npm test
-npm run build
-npx netlify login
-npx netlify deploy --site-name bunyan-capital --prod
+```
+{{ .SiteURL }}/#token_hash={{ .TokenHash }}&type=signup
+{{ .SiteURL }}/#token_hash={{ .TokenHash }}&type=invite
+{{ .SiteURL }}/#token_hash={{ .TokenHash }}&type=recovery
 ```
 
-If that site name is unavailable, choose an available name in the account UI and run `npx netlify link` before deploying. Linking uses the site's internal ID; the chosen Netlify site name does not determine the custom domain. On an existing site, use `npx netlify link`, then `npx netlify deploy --prod`. Never commit an authentication token or `.netlify/state.json`.
+Ensure the rendered link contains a single slash before #. Hashes are consumed with verifyOtp and scrubbed from history. Arabic is the fallback on a new device. Complete password entry in the original tab. Test invalid, expired, reused and revoked links as well as refresh and sign-out. Review Auth audit logs and send only to approved isolated mailboxes.
 
-This cloud session has no Netlify account binding, and outbound access to `api.netlify.com` and `bunyan.capital` is denied by the environment policy. For deployment from the agent, allow `api.netlify.com` and configure `NETLIFY_AUTH_TOKEN` securely in environment settings. Add the assigned `*.netlify.app` hostname and `bunyan.capital` for live verification. Do not put tokens in chat. The environment configuration service could not confirm saving the credential requirement; do not assume it was saved.
+4. In an isolated build set BUNYAN_SUPABASE_URL to the dedicated HTTPS project origin, BUNYAN_SUPABASE_PUBLISHABLE_KEY to its sb_publishable_ key and BUNYAN_AUTH_ENABLED to true. The build generates an origin-specific CSP. For local mock browser tests use a temporary checkout, a dummy project ref of twenty lowercase a characters and a dummy publishable key with the same suffix, serve dist on 127.0.0.1 port 3111 and run python3 scripts/auth-browser.py. The script intercepts all external calls. Rebuild without these settings afterwards.
+5. Verify signup, duplicate handling, both roles, recovery, invitation, session expiry, suspension and cross-institution reads with real provider test accounts. After passing, configure the dedicated production project the same way and set the three Netlify production build variables. Redeploy and test using authorized accounts. To disable, unset the flag and rebuild. For immediate database shutdown revoke execute on public.bunyan_workspace() and public.bunyan_accept() from authenticated, disable new signups and detach the trigger with DROP TRIGGER bunyan_signup ON auth.users only after disabling signup. Preserve schemas and data for recovery. Restore the trigger and grants from the migration before reopening.
 
-## What is functional
+## Operator procedures
 
-- Original bilingual marketing pages, routing, responsive navigation, project filtering and project detail views.
-- Licensed-institution and broker request forms use a same-origin server function and private Netlify Blobs storage. Server validation, consent timestamps, honeypot, payload limits, same-origin checks and conditional rate limits are included. Storage failure never reports success. No lead data is saved in browser local storage.
-- Requests are private server data. There is no public lead listing endpoint. Netlify project access controls govern access to the Blobs store. Confirm your hosting region, operator permissions, retention and deletion process against your actual privacy practices before collecting production data. Rate-limit entries store a digest of the IP, not the raw address, and reuse one record per digest; rotate/purge these under your chosen retention process.
+Use Supabase Authentication → Users and Audit Logs for email confirmation, session and account activity. Use SQL Editor as an approved operator. Replace parameters below with verified values via a parameterized database client or edit the values in SQL Editor. Never run updates without the scoped predicates.
 
-## Existing product integrations to verify before live financial operation
+```sql
+select id,role,institution,active,consent_at from bunyan.profiles;
+insert into bunyan.institutions(name,licence) values ($1,$2) returning id;
+insert into bunyan.invitations(email,institution) values (lower(trim($1)),$2);
+select institution,expires,accepted,revoked from bunyan.invitations where email=lower(trim($1));
+update bunyan.invitations set revoked=true where email=lower(trim($1)) and accepted is null;
+update bunyan.profiles set active=false where id=$1;
+update bunyan.profiles set active=true where id=$1;
+```
 
-The upload is a frontend demonstration, not a financial transaction backend. Its original demo labels and disclosures remain visible. The investor, developer, institution, inspector, Shariah and admin workspaces retain the original demo functionality. Sign-in, Nafath approval, holdings, document signing, tranches and subscription flows in these workspaces are demonstrations; they do not authenticate real users, move funds, submit investments or write to Stellar. Do not enter real identity documents into demo screens.
+Check the licence and corporate address independently. Create the institution and invitation row first. Only with separate authorization, choose Authentication → Users → Add user → Send invitation for that exact new email. Never promote a developer based on user metadata. The signup trigger binds the provider-issued invitation to the approved institution. The recipient opens the link, sets a password and accepts the notice. Verify consent_at. For revocation before acceptance also ban the pending user in Auth. For accepted accounts suspend the profile and ban the user, reversing both for reactivation. For a reissue after expiry, check the original institution, renew the unaccepted row's expires to now()+interval '1 hour' and clear revoked only with renewed approval. Use the provider's resend invite action if available. If the provider refuses existing pending addresses, revoke the old row, keep the old profile suspended and invite a newly verified corporate address. Never delete or repurpose an existing developer. Reissue behavior needs provider testing.
 
-Developer, broker and partnership applications open at `https://waslcapital.netlify.app` (a separate project). The site must not link to wasl.capital.
-
-## Institution accounts
-
-`accounts.jsx` provides sign-up, email confirmation, sign-in and password reset on bunyan.capital using Netlify Identity (`/.netlify/identity`, same origin).
-
-- Enable it once under **Project configuration → Identity**, with open registration. Until then the Sign in page records institution access requests through `/api/leads` instead.
-- `netlify/functions/identity.mjs` rejects incomplete sign-ups and sends a reference-only notification after the email is confirmed.
-- Review accounts in the project's Identity user list. Add the role `verified` after checking the CMA licence; it shows at the user's next sign-in.
-- Identity does not run under Netlify Dev. Test on a deploy.
-
-## Copy preservation
-
-The original English/Arabic UI copy, project examples, images, brand assets and regulatory disclosures were retained. Two Arabic grammatical corrections were made:
-
-- `نبني من الأساس، طابق بعد طابق.` → `نبني من الأساس، طابقًا بعد طابق.`
-- `استخدم رقم تجريبي` → `استخدم رقمًا تجريبيًا`
-
-A new bilingual submission-error message was necessary to accurately report failed server submissions. New visual labels reuse existing brand/product wording. `scripts/copy-audit.py` checks 1,215 original quoted content strings against the supplied ZIP, with these two corrections allowed; it is a string-preservation check, not a legal review or translation certification.
+Records are read-only. Insert authorized text records into bunyan.items with a developer owner_id and section such as projects, documents, notifications or monitoring. Explicitly grant each institution each relevant record in bunyan.shares using item and institution IDs. Remove that specific pair to revoke sharing. Never put secrets or public file links in details. No document binary storage, transaction service or automatic application synchronization is enabled. Review access and retention requirements before handling real records.

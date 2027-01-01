@@ -5,10 +5,11 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "netlify dev",
-    "test": "node --test scripts/leads.test.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "test:browser": "python3 scripts/smoke.py"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "esbuild": "0.25.12",
     "netlify-cli": "27.17.0",
     "react": "18.3.1",
@@ -17,6 +18,7 @@
   "dependencies": {
     "@netlify/blobs": "11.1.9",
     "@netlify/functions": "^7.1.1",
-    "@netlify/identity": "^2.0.1"
+    "@netlify/identity": "^2.0.1",
+    "@supabase/supabase-js": "^2.121.0"
   }
 }

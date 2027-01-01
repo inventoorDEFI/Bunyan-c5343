@@ -7,7 +7,7 @@ if base not in ('http://127.0.0.1:8888','http://localhost:8888'):
  raise ValueError('Submission checks require isolated Netlify Dev')
 out=Path('artifacts');out.mkdir(exist_ok=True)
 errors=[];failed=[];checks=0
-public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','sign-in','sign-in/new','sign-in/forgot']
+public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','sign-in','sign-in/new','sign-in/forgot','sign-in/developer','sign-in/institution','sign-in/investor','register/developer','forgot-password','reset-password']
 demo_routes=['projects','app/projects/diriyah-courtyard','app/projects/najd-horizon','app/projects/khobar-marina','app/portfolio','app/invest/khobar-marina','build/app/developer','build/app/partner','app/home/inspector','app/home/shariah','app/home/admin']
 retired_routes=['apply/investor','apply/unknown']
 prohibited=re.compile(r'نموّل|تمويل|نربط رأس المال|سجّل كمستثمر|محفظتك|محفظة المستثمر|مطابقة|ستيلار|توكن|ترميز|بلوكتشين|\b(fund|funding|finance|matching|stellar|tokens?|tokenization|blockchain|invest)\b|connecting capital|register as an investor|subscribe now|your portfolio|investor portfolio',re.I)
@@ -95,6 +95,8 @@ with sync_playwright() as p:
  # Marketing interactions, keyboard focus trap and form validation.
  page.set_viewport_size({'width':1440,'height':1000});page.goto(f'{base}/#/en')
  page.get_by_role('link',name='Sign in',exact=True).click();expect(page).to_have_url(f'{base}/#/en/sign-in')
+ expect(page.locator('.access-grid a')).to_have_count(3)
+ page.goto(f'{base}/#/en/institutions')
  page.get_by_role('button',name='View product demo',exact=True).click();assert page.get_by_role('dialog').is_visible()
  page.keyboard.press('Shift+Tab');assert page.get_by_role('dialog').evaluate('(d)=>d.contains(document.activeElement)')
  page.keyboard.press('Escape');expect(page.get_by_role('dialog')).to_have_count(0)

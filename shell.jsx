@@ -19,7 +19,7 @@ function Header({ path }) {
         <button className="menu-btn" aria-expanded={menu} aria-label={t('Menu', 'القائمة')} onClick={() => setMenu(!menu)}><Icon name={menu ? 'x' : 'menu'} /></button>
       </div>
     </div>
-    {menu && <div className="drawer">{NAV.map(([p, en, ar]) => <a key={p} href={h(p)}>{t(en, ar)}</a>)}<a href={h('privacy')}>{t('Privacy', 'الخصوصية')}</a><a href={href(other, cur)} lang={other}>{l === 'ar' ? 'English' : 'العربية'}</a></div>}
+    {menu && <div className="drawer"><a href={h(user?'account':'sign-in')}>{user?t('Account','الحساب'):t('Sign in','تسجيل الدخول')}</a>{NAV.map(([p, en, ar]) => <a key={p} href={h(p)}>{t(en, ar)}</a>)}<a href={h('privacy')}>{t('Privacy', 'الخصوصية')}</a><a href={href(other, cur)} lang={other}>{l === 'ar' ? 'English' : 'العربية'}</a></div>}
   </header>;
 }
 

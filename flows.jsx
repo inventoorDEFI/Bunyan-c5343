@@ -3,7 +3,7 @@ const Session = {
   set: (r) => sessionStorage.setItem('bunyan.role', r),
   clear: () => sessionStorage.removeItem('bunyan.role'),
 };
-const extraHoldings = () => JSON.parse(localStorage.getItem('bunyan.holdings') || '[]');
+const extraHoldings = () => JSON.parse(sessionStorage.getItem('bunyan.holdings') || '[]');
 const DocCtx = React.createContext(() => {});
 window.DocCtx = DocCtx;
 
@@ -34,9 +34,9 @@ function DocViewer({ doc, onClose }) {
   const file = (doc.file || (title[0] + (doc.floor ? ' F' + doc.floor : ''))).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf';
   return <Sheet title={t(...title)} onClose={onClose}>
     <div className="pdfwrap">
-      <div className="pdfbar"><span className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file}</span><span className="mono">1 / 4</span></div>
+      <div className="pdfbar"><span className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file}</span><span className="mono">1 / 1</span></div>
       <div className="pdfpage">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Logo h={22} /><span className="mono muted" style={{ fontSize: 10 }}>v1.2 · 2026-10</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><Logo h={22} /><span className="mono muted" style={{ fontSize: 10 }}>{t('Sample', 'نموذج')}</span></div>
         <div style={{ borderBottom: '2px solid var(--sand-500)', paddingBottom: 10 }}><div className="label">{t(...by)}</div><div style={{ fontSize: 18, fontWeight: 600, marginTop: 2 }}>{t(...title)}</div>{doc.p && <div className="small muted">{t(doc.p.en, doc.p.ar)}</div>}</div>
         {rows.map(([k, v]) => <div key={k} style={{ display: 'grid', gap: 2, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}><span className="label" style={{ fontSize: 10 }}>{k}</span><span>{v}</span></div>)}
         <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between' }} className="mono muted"><span style={{ fontSize: 10 }}>{t('Demo document', 'مستند تجريبي')}</span><span style={{ fontSize: 10 }}>1</span></div>
@@ -47,9 +47,9 @@ function DocViewer({ doc, onClose }) {
     </div>
   </Sheet>;
 }
-function DocList({ p, keys = ['memo', 'valuation', 'shariah'] }) {
+function DocList({ p, floor, keys = ['memo', 'valuation', 'shariah'] }) {
   const t = useT(); const openDoc = React.useContext(DocCtx);
-  return <div className="card" style={{ padding: 4 }}>{keys.map((k) => { const d = DOCS[k]; return <button key={k} className="docrow" onClick={() => openDoc({ k, p })}>
+  return <div className="card" style={{ padding: 4 }}>{keys.map((k) => { const d = DOCS[k]; return <button key={k} className="docrow" onClick={() => openDoc({ k, p, floor })}>
     <Icon name={d.icon} style={{ color: 'var(--teal-600)' }} /><span style={{ flex: 1 }}><span style={{ display: 'block' }}>{t(d.en, d.ar)}</span><span className="small muted">{t(...d.by(p))}</span></span><span className="mono muted">PDF</span><Icon name="chevron-right" size={16} flip style={{ color: 'var(--text-muted)' }} />
   </button>; })}</div>;
 }
@@ -74,7 +74,7 @@ function Invest({ id }) {
   const I = inst ? INSTITUTIONS[inst] : null;
   const steps = [['Amount', 'المبلغ'], ['Licensed institution', 'المؤسسة المرخصة'], ['Demo identity check', 'تحقق تجريبي من الهوية'], ['Risk and Shariah', 'المخاطر والهيكل الشرعي'], ['Confirm', 'التأكيد'], ['Done', 'تم']];
   const can = [n >= 500, !!inst, naf === 'ok', ack.a && ack.b && ack.c, true][step];
-  const confirm = () => { const r = 'SUB-' + Date.now().toString(36).toUpperCase().slice(-6); setRef(r); const all = extraHoldings().filter((x) => x.id !== p.id); all.push({ id: p.id, n, ref: r, inst, at: new Date().toISOString().slice(0, 10) }); localStorage.setItem('bunyan.holdings', JSON.stringify(all)); setStep(5); };
+  const confirm = () => { const r = 'SUB-' + Date.now().toString(36).toUpperCase().slice(-6); setRef(r); const all = extraHoldings().filter((x) => x.id !== p.id); all.push({ id: p.id, n, ref: r, inst, at: new Date().toISOString().slice(0, 10) }); sessionStorage.setItem('bunyan.holdings', JSON.stringify(all)); setStep(5); };
   const row = (k, v, mono) => <div key={k} className="ev-row" style={{ paddingBlock: 8, borderBottom: '1px solid var(--line)' }}><span className="muted small">{k}</span><span className={mono ? 'mono' : ''} style={{ textAlign: 'end' }}>{v}</span></div>;
   return <><AppBar product="app" demo />
     <main className="wrap" style={{ paddingBlock: 28, maxWidth: 720 }}>

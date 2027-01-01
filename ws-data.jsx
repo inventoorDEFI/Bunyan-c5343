@@ -32,19 +32,34 @@ function ReadinessBars({ score }) {
     </div>; })}
   </div>;
 }
+function MilestonePreview({ d }) {
+  const t = useT();
+  const project = PROJECTS.find((p) => p.id.startsWith(d.id + '-'));
+  const example = project?.done ? project : {
+    ...d, floors: 6, done: 3, size: String(d.cap * 1e6),
+    partnerEn: INSTITUTIONS.A.en, partnerAr: INSTITUTIONS.A.ar,
+  };
+  return <section className="split" style={{ alignItems: 'start' }}>
+    <div>
+      <h2 className="h-2">{t('After closing', 'بعد الإغلاق')}</h2>
+      <p className="muted" style={{ marginTop: 12 }}>{t('This separate scenario shows how construction could be monitored after closing. Choose a floor to review its inspection report and approvals.', 'يوضّح هذا السيناريو المستقل آلية متابعة التنفيذ بعد الإغلاق. اختر طابقًا للاطّلاع على تقرير المعاينة والاعتمادات.')}</p>
+    </div>
+    <FloorLedger p={example} openFirst />
+  </section>;
+}
 function RiskGrid() {
   const t = useT();
   const risks = { '0-1': [['Permit renewal', 'تجديد التراخيص']], '0-2': [['Cost overrun', 'تجاوز التكاليف']], '1-1': [['Absorption', 'سرعة التسويق'], ['Contractor performance', 'أداء المقاول']], '1-0': [['Rent levels', 'مستويات الإيجار']], '2-0': [['Utility connection', 'توصيل الخدمات']] };
   const sev = (l, i) => (l + i >= 3 ? 'var(--brick-50)' : l + i >= 2 ? 'var(--sand-50)' : 'var(--teal-50)');
   const lv = [['Low', 'منخفض'], ['Medium', 'متوسط'], ['High', 'مرتفع']];
-  return <div style={{ display: 'grid', gridTemplateColumns: '64px repeat(3,minmax(0,1fr))', gap: 3, fontSize: 12 }}>
+  return <div style={{ overflowX: 'auto' }} tabIndex={0}><div style={{ display: 'grid', gridTemplateColumns: 'minmax(48px,16%) repeat(3,minmax(0,1fr))', overflowWrap: 'anywhere', minWidth: 330, gap: 3, fontSize: 12 }}>
     <span></span>{lv.map(([en, ar]) => <span key={en} className="label" style={{ textAlign: 'center' }}>{t(en, ar)}</span>)}
     {[2, 1, 0].map((imp) => <React.Fragment key={imp}>
       <span className="label" style={{ alignSelf: 'center' }}>{t(lv[imp][0], lv[imp][1])}</span>
       {[0, 1, 2].map((lik) => <div key={lik} style={{ minHeight: 64, background: sev(lik, imp), padding: 6, borderRadius: 2, display: 'flex', flexDirection: 'column', gap: 4 }}>{(risks[lik + '-' + imp] || []).map(([en, ar]) => <span key={en} style={{ background: 'var(--white-warm)', borderRadius: 2, padding: '2px 6px' }}>{t(en, ar)}</span>)}</div>)}
     </React.Fragment>)}
     <span></span><span className="small muted" style={{ gridColumn: 'span 3', textAlign: 'center' }}>{t('Likelihood →  ·  Impact ↑', 'الاحتمالية ←  ·  الأثر ↑')}</span>
-  </div>;
+  </div></div>;
 }
 const REQS = [['Updated valuation report', 'تقرير تقييم محدّث', 'missing'], ['Downside financial scenario', 'سيناريو مالي متحفظ', 'progress'], ['Contractor commercial terms', 'الشروط التجارية للمقاول', 'review'], ['Market absorption study', 'دراسة استيعاب السوق', 'missing'], ['Governance matrix', 'مصفوفة الحوكمة', 'progress'], ['Contribution manager appointment', 'تعيين مدير المساهمة', 'missing']];
 const REQ_ST = { missing: ['Missing', 'ناقص', 'b-danger'], progress: ['In progress', 'قيد العمل', 'b-pending'], review: ['Review required', 'يحتاج مراجعة', 'b-neutral'] };
@@ -57,8 +72,8 @@ function Tabs({ items, at, onChange }) {
   return <div className="tabs" role="tablist">{items.map(([k, en, ar, lock]) => <button key={k} role="tab" aria-selected={at === k} className={at === k ? 'on' : ''} onClick={() => onChange(k)}>{lock && <Icon name="lock" size={14} />}{t(en, ar)}</button>)}</div>;
 }
 function KVG({ rows }) { return <div className="kvg">{rows.map(([k, v, mono]) => <div key={k}><span className="label">{k}</span><span className={mono ? 'mono' : ''} style={mono ? { fontSize: 14 } : { fontWeight: 500 }}>{v}</span></div>)}</div>; }
-function finRows(d, t) { const c = d.cap * 1e6; const f = (x) => 'SAR ' + Math.round(x).toLocaleString('en'); return [[t('Total development cost', 'إجمالي تكلفة التطوير'), f(c * 1.3), 1], [t('Capital required', 'رأس المال المطلوب'), f(c), 1], [t('Developer equity', 'حصة المطور'), f(c * 0.3), 1], [t('Land value', 'قيمة الأرض'), f(c * 0.42), 1], [t('Expected value on completion', 'القيمة المتوقعة عند الاكتمال'), f(c * 1.72), 1], [t('Expected margin, not guaranteed', 'الهامش المتوقع، غير مضمون'), '18.4%', 1]]; }
-function propRows(d, t) { return [[t('Location', 'الموقع'), t(d.cityEn, d.cityAr)], [t('Asset type', 'نوع الأصل'), t(d.typeEn, d.typeAr)], [t('Plot area', 'مساحة الأرض'), Math.round(d.cap * 52).toLocaleString('en') + ' m²', 1], [t('Built-up area', 'مسطحات البناء'), Math.round(d.cap * 190).toLocaleString('en') + ' m²', 1], [t('Floors', 'الطوابق'), '6'], [t('Title deed', 'الصك'), t('Verified', 'متحقق منه')], [t('Building permit', 'رخصة البناء'), t('Issued, valid to 2027-06', 'صادرة، سارية حتى ٢٠٢٧-٠٦')], [t('Zoning', 'التصنيف'), t('Commercial', 'تجاري')]]; }
+function finRows(d, t) { const c = d.cap * 1e6; const f = (x) => 'SAR ' + Math.round(x).toLocaleString('en'); return [[t('Total development cost', 'إجمالي تكلفة التطوير'), f(c * 1.3), 1], [t('Capital required', 'رأس المال المطلوب'), f(c), 1], [t('Developer equity', 'حصة المطور'), f(c * 0.3), 1], [t('Land value', 'قيمة الأرض'), f(c * 0.42), 1], [t('Expected value on completion', 'القيمة المتوقعة عند الاكتمال'), f(c * 1.72), 1], [t('Expected gross margin, not guaranteed', 'هامش الربح الإجمالي المتوقع، غير مضمون'), '24.4%', 1]]; }
+function propRows(d, t) { return [[t('Location', 'الموقع'), t(d.cityEn, d.cityAr)], [t('Asset type', 'نوع الأصل'), t(d.typeEn, d.typeAr)], [t('Plot area', 'مساحة الأرض'), Math.round(d.cap * 52).toLocaleString('en') + ' m²', 1], [t('Built-up area', 'مسطحات البناء'), Math.round(d.cap * 190).toLocaleString('en') + ' m²', 1], [t('Floors', 'الطوابق'), '6'], [t('Title deed', 'الصك'), t('Verified', 'متحقق منه')], [t('Building permit', 'رخصة البناء'), t('Issued, valid to 2027-06', 'صادرة، سارية حتى ٢٠٢٧-٠٦')], [t('Zoning', 'التصنيف'), d.typeEn === 'Residential' ? t('Residential', 'سكني') : d.typeEn === 'Logistics' ? t('Industrial', 'صناعي') : t('Commercial', 'تجاري')]]; }
 const GOV = [['Developer', 'المطور', 'Project company', 'شركة المشروع', 'ok'], ['Contribution manager', 'مدير المساهمة', 'Not appointed', 'لم يُعيّن', 'missing'], ['Licensed institution', 'المؤسسة المرخصة', 'Selected after review', 'تُختار بعد المراجعة', 'pending'], ['Shariah advisor', 'المستشار الشرعي', 'Shariah advisor (example)', 'المستشار الشرعي (مثال)', 'ok'], ['Accredited valuer', 'المقيّم المعتمد', 'Accredited valuer (example)', 'مقيّم معتمد (مثال)', 'ok'], ['Certified inspector', 'المعاين المعتمد', 'Certified inspection firm', 'منشأة معاينة معتمدة', 'ok'], ['Legal counsel', 'المستشار القانوني', 'Engagement pending', 'التعاقد قيد الإجراء', 'pending']];
 function GovMatrix() {
   const t = useT(); const st = { ok: ['Appointed', 'معيّن', 'b-success'], pending: ['Pending', 'قيد الإجراء', 'b-pending'], missing: ['Missing', 'ناقص', 'b-danger'] };
@@ -67,7 +82,7 @@ function GovMatrix() {
 const WS_DOCS = [['Title deed', 'صك الأرض', 'ok'], ['Building permit', 'رخصة البناء', 'ok'], ['Architectural drawings', 'المخططات المعمارية', 'ok'], ['Feasibility study', 'دراسة الجدوى', 'ok'], ['Valuation report (2025)', 'تقرير التقييم (٢٠٢٥)', 'review'], ['Bill of quantities', 'جدول الكميات', 'ok'], ['Contractor agreement (draft)', 'عقد المقاول (مسودة)', 'review'], ['Audited financial statements', 'القوائم المالية المدققة', 'ok']];
 function DocRegister({ d }) {
   const t = useT(); const openDoc = React.useContext(DocCtx);
-  return <div className="card" style={{ padding: 4 }}>{WS_DOCS.map(([en, ar, s]) => <button key={en} className="docrow" onClick={() => openDoc({ k: 'memo', title: [en, ar], by: [d.en, d.ar], file: d.id + '-' + en, rows: [[t('Project', 'المشروع'), t(d.en, d.ar)], [t('Document', 'المستند'), t(en, ar)], [t('Uploaded', 'تاريخ الرفع'), '2026-09-' + (10 + en.length)], [t('Status', 'الحالة'), s === 'ok' ? t('Accepted', 'مقبول') : t('Review required', 'يحتاج مراجعة')]] })}>
+  return <div className="card" style={{ padding: 4 }}>{WS_DOCS.map(([en, ar, s], i) => <button key={en} className="docrow" onClick={() => openDoc({ k: 'memo', title: [en, ar], by: [d.en, d.ar], file: d.id + '-' + en, rows: [[t('Project', 'المشروع'), t(d.en, d.ar)], [t('Document', 'المستند'), t(en, ar)], [t('Uploaded', 'تاريخ الرفع'), '2026-09-' + (10 + i)], [t('Status', 'الحالة'), s === 'ok' ? t('Accepted', 'مقبول') : t('Review required', 'يحتاج مراجعة')]] })}>
     <Icon name="file-text" style={{ color: 'var(--teal-600)' }} /><span style={{ flex: 1 }}>{t(en, ar)}</span><span className={'badge ' + (s === 'ok' ? 'b-success' : 'b-neutral')}>{s === 'ok' ? t('Accepted', 'مقبول') : t('Review required', 'يحتاج مراجعة')}</span><span className="small" style={{ color: 'var(--teal-700)' }}>{t('Preview', 'معاينة')}</span>
   </button>)}</div>;
 }
@@ -75,4 +90,4 @@ function Activity({ items }) {
   const t = useT();
   return <div className="list">{items.map(([d, en, ar], i) => <div key={i} style={{ gridTemplateColumns: '92px minmax(0,1fr)' }}><span className="mono muted">{d}</span><span>{t(en, ar)}</span></div>)}</div>;
 }
-Object.assign(window, { DEV_PROJECTS, RISK, RiskBadge, PROCESS, ReadinessBars, RiskGrid, Requirements, Tabs, KVG, finRows, propRows, GovMatrix, DocRegister, Activity });
+Object.assign(window, { DEV_PROJECTS, RISK, RiskBadge, PROCESS, ReadinessBars, MilestonePreview, RiskGrid, Requirements, Tabs, KVG, finRows, propRows, GovMatrix, DocRegister, Activity });

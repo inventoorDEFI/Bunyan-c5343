@@ -209,3 +209,32 @@ textarea.inp{height:auto;min-height:96px;padding-block:10px;resize:vertical}
 .msel-list{position:absolute;z-index:20;inset-inline:0;top:calc(100% + 4px);max-height:280px;overflow:auto;background:var(--white-warm);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-3);padding:4px}
 .msel-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding-inline:10px;border:0;background:none;font:inherit;font-size:14px;color:var(--text-primary);text-align:start;border-radius:var(--radius-sm);cursor:pointer}
 .msel-opt:hover{background:var(--surface-sunken)}
+
+/* Keep the disclosure visible while allowing the workspace controls to scroll. */
+.demo-banner{position:sticky;top:0;z-index:41}
+.rail-ctl .icbtn:disabled{opacity:.45;cursor:default}
+.hdr.demo-header{position:relative}
+.demo-header .hdr-end{margin-inline-start:auto}
+.demo-header .demo-nav{align-items:center}
+.demo-nav button{border:0;background:none;color:var(--teal-700);padding:0;font:inherit;cursor:pointer;min-height:36px}
+.demo-nav button:hover{text-decoration:underline}
+.demo-header + main .tabs{flex-wrap:wrap}
+.demo-approval{grid-template-columns:minmax(0,1fr) auto}
+.demo-header + main .split>*{min-width:0}
+.demo-header + main .btn,.demo-header + main .badge{max-width:100%;white-space:normal;line-height:1.4;overflow-wrap:anywhere;height:auto;min-height:var(--control-h-md);padding-block:6px}
+.demo-header + main .badge{min-height:26px;padding-block:4px}
+.demo-header + main .docrow,.demo-header + main .appr,.demo-header + main .ev-row{flex-wrap:wrap;overflow-wrap:anywhere}
+.demo-header + main .docrow>span:nth-child(2),.demo-header + main .appr>span:nth-child(2){min-width:min(115px,100%)}
+.pdfwrap .pdfpage{aspect-ratio:auto;overflow-wrap:anywhere}
+@media(max-width:560px){
+ .demo-header .hdr-in .logo{max-width:31vw}
+ .demo-header .hdr-in .btn{font-size:12px;padding-inline:8px}
+ .demo-header .demo-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;font-size:13px}
+ .demo-nav button{text-align:start}
+ .demo-banner .wrap{font-size:12px;line-height:1.65}
+ .demo-approval{grid-template-columns:minmax(0,1fr)}
+ .demo-header + main .role:has(>.badge)>.badge{grid-column:2;justify-self:start}
+ .demo-header + main .tabs button{font-size:13px;padding-inline:8px}
+ .demo-header + main .split{grid-template-columns:minmax(0,1fr)}
+ .pdfwrap .pdfpage{padding:16px}
+}

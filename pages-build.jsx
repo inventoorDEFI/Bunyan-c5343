@@ -26,6 +26,7 @@ function Track() {
 }
 
 function Build() {
+  const h=useHref();
   const t = useT();
   return <main>
     <section className="band-ink">
@@ -34,7 +35,7 @@ function Build() {
           <span className="label">{t('Bunyan Build', 'بنيان بيلد')}</span>
           <h1 className="h-display">{t('Get your project ready for an offering', 'جهّز مشروعك للطرح')}</h1>
           <p className="lead">{t('Bunyan Build prepares your project file to Real Estate Contributions requirements and lets you share it with the licensed institutions you choose. After close, construction stages are documented on a record the institution can see.', 'بنيان بيلد يجهّز ملف مشروعك وفق متطلبات المساهمات العقارية، ويتيح لك مشاركته مع المؤسسات المرخّصة التي تختارها. وبعد الإغلاق، تُوثَّق مراحل البناء في سجل تطّلع عليه المؤسسة.')}</p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><PrepareBtn cls="btn btn-accent btn-lg" /></div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><PrepareBtn cls="btn btn-accent btn-lg" /><a className="btn btn-secondary btn-lg" href={h('sign-in/developer')}>{t('Developer Sign In','تسجيل دخول المطوّرين')}</a></div>
         </div>
         <NajdiMotif stroke="var(--sand-500)" wall="var(--ink-700)" tower="var(--ink-900)" accent="var(--sand-500)" style={{ maxWidth: 640, marginInline: 'auto' }} />
       </div>
