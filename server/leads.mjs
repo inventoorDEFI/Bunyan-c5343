@@ -42,7 +42,7 @@ export async function handleLead(request,{save,allow=async()=>true}={}) {
   if (!await allow()) return json(429,{error:'rate_limit'},{'Retry-After':'600'});
   const id='BN-'+randomBytes(6).toString('hex').toUpperCase();
   const now=new Date().toISOString();
-  await save({...parsed,id,consent:{pdpl:true,version:'privacy-2026-10',at:now},createdAt:now});
+  await save({...parsed,id,consent:{pdpl:true,version:'privacy-2027-01',at:now},createdAt:now});
   return json(201,{id});
  } catch {return json(503,{error:'storage_unavailable'});}
 }

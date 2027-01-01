@@ -28,7 +28,7 @@ function docRows(k, p, t, floor) {
   }[k] || [];
 }
 function DocViewer({ doc, onClose }) {
-  const t = useT(); const [dl, setDl] = React.useState(false);
+  const t = useT();
   const d = DOCS[doc.k]; const title = doc.title || [d.en, d.ar]; const by = doc.by || d.by(doc.p);
   const rows = doc.rows || docRows(doc.k, doc.p, t, doc.floor);
   const file = (doc.file || (title[0] + (doc.floor ? ' F' + doc.floor : ''))).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.pdf';
@@ -43,7 +43,6 @@ function DocViewer({ doc, onClose }) {
       </div>
     </div>
     <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-      <button className="btn btn-primary" onClick={() => setDl(true)}><Icon name={dl ? 'check' : 'download'} />{dl ? t('Downloaded', 'تم التنزيل') : t('Download PDF', 'تنزيل PDF')}</button>
       <button className="btn btn-secondary" onClick={onClose}>{t('Close', 'إغلاق')}</button>
     </div>
   </Sheet>;
@@ -109,7 +108,7 @@ function Invest({ id }) {
           </div>}
         </div>}
         {step === 3 && <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Risk notice', 'إشعار المخاطر')}</b><p className="small muted">{t('Real estate development carries risk. Construction can be delayed or cost more than planned, and the value of the project can fall. Returns are expected, not guaranteed, and you may lose part or all of your capital.', 'التطوير العقاري فيه مخاطر. ممكن يتأخر البناء أو تزيد التكلفة، وممكن تنخفض قيمة المشروع. العوائد متوقعة وغير مضمونة، وممكن تخسر جزء من رأس مالك أو كله.')}</p></div>
+          <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Risk notice', 'إشعار المخاطر')}</b><p className="small muted">{t('Real estate development carries risk. Construction can be delayed or cost more than planned, and the value of the project can fall. Returns are expected, not guaranteed, and you may lose part or all of your capital.', 'ينطوي التطوير العقاري على مخاطر. فقد يتأخر البناء أو ترتفع تكلفته، وقد تنخفض قيمة المشروع. العوائد متوقعة وغير مضمونة، وقد تخسر جزءًا من رأس مالك أو كله.')}</p></div>
           <div className="card" style={{ padding: 16, display: 'grid', gap: 8 }}><b>{t('Shariah structure', 'الهيكل الشرعي')}</b><p className="small muted">{t('Musharakah within a Real Estate Contribution, reviewed by the example Shariah advisor. No interest-bearing debt. Profit is shared by an agreed ratio and losses by capital share.', 'مشاركة ضمن مساهمة عقارية، راجعها المستشار الشرعي (مثال). لا ديون ربوية. الربح بنسبة متفق عليها، والخسارة بقدر الحصة.')}</p></div>
           <DocList p={{ ...p, partnerEn: I.en, partnerAr: I.ar }} keys={['memo', 'shariah']} />
           <label className="chk"><input type="checkbox" checked={!!ack.a} onChange={(e) => setAck({ ...ack, a: e.target.checked })} /><span>{t('I have read the offering memorandum and the risk notice.', 'قرأت نشرة الطرح وإشعار المخاطر.')}</span></label>

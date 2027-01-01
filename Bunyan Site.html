@@ -25,6 +25,7 @@
 <script src="images-data.js"></script>
 <script src="icons-data.js"></script>
 <script type="text/babel" src="core.jsx"></script>
+<script type="text/babel" src="accounts.jsx"></script>
 <script type="text/babel" src="shell.jsx"></script>
 <script type="text/babel" src="pages-home.jsx"></script>
 <script type="text/babel" src="pages-build.jsx"></script>
@@ -37,27 +38,30 @@
 <script type="text/babel" src="dashboards.jsx"></script>
 <script type="text/babel">
 function isDemoPath([area, screen]) {
-  return area === 'projects' || (area === 'app' && screen !== 'sign-in')
+  return area === 'projects' || area === 'app'
     || (area === 'build' && screen === 'app');
 }
 
 function Site() {
   const { lang, path: requestedPath } = useRoute();
-  const [signIn, setSignIn] = React.useState(false);
+  const [demoOpen, setDemoOpen] = React.useState(false);
+  const user = useAuthUser();
   const [doc, setDoc] = React.useState(null);
-  const demo = isDemoPath(requestedPath);
+  const oldSignIn = ['app', 'build'].includes(requestedPath[0]) && requestedPath[1] === 'sign-in';
+  const demo = !oldSignIn && isDemoPath(requestedPath);
   const requestedApplication = requestedPath[0] === 'apply';
   const canApply = ['institution', 'broker'].includes(requestedPath[1]);
   const redirect = (demo && !ROLES.some((role) => role.k === Session.role()))
     || (requestedApplication && !canApply);
-  const path = redirect ? ['institutions'] : requestedPath;
+  const path = oldSignIn ? ['sign-in'] : redirect ? ['institutions'] : requestedPath;
   const [a, b, c] = path;
   React.useEffect(() => {
     if (a === 'interest') scrollToInterest();
   }, [a, lang]);
   React.useEffect(() => {
-    if (redirect) history.replaceState(null, '', href(lang, 'institutions'));
-  }, [lang, redirect, requestedPath]);
+    if (oldSignIn) history.replaceState(null, '', href(lang, 'sign-in'));
+    else if (redirect) history.replaceState(null, '', href(lang, 'institutions'));
+  }, [lang, redirect, oldSignIn, requestedPath]);
   React.useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -66,35 +70,34 @@ function Site() {
       meta.content = meta.dataset[lang];
     });
   }, [lang]);
-  React.useEffect(() => { setDoc(null); setSignIn(false); }, [lang, requestedPath]);
+  React.useEffect(() => { setDoc(null); setDemoOpen(false); }, [lang, requestedPath]);
 
   let page, app = false;
   if (a === 'projects') {
     app = true;
     page = <Projects />;
-  } else if (a === 'app' || (a === 'build' && (b === 'sign-in' || b === 'app'))) {
+  } else if (a === 'app' || (a === 'build' && b === 'app')) {
     app = true;
-    if (b === 'sign-in') page = <SignIn product={a} roleKey={c} />;
-    else if (b === 'portfolio') page = <Portfolio />;
+    if (b === 'portfolio') page = <Portfolio />;
     else if (b === 'projects') page = <AppProject id={c} />;
     else if (b === 'invest') page = <Invest id={c} />;
     else page = <RoleHome product={a} roleKey={c} />;
   } else {
-    page = a === 'apply' ? <ApplicationPage type={b} /> : ({ build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy /> })[a] || <Home />;
+    page = a === 'apply' ? <ApplicationPage type={b} /> : ({ build: <Build />, institutions: <Institutions />, brokers: <Brokers />, about: <About />, privacy: <Privacy />, 'sign-in': <InstitutionSignIn mode={b} />, account: <AccountPage /> })[a] || <Home />;
   }
   return <LangCtx.Provider value={lang}>
-    <SignInCtx.Provider value={() => setSignIn(true)}>
+    <AuthCtx.Provider value={user}><DemoCtx.Provider value={() => setDemoOpen(true)}>
       <DocCtx.Provider value={setDoc}>
         <div key={lang + path.join('/')} data-screen-label={(a || 'home') + (b ? '/' + b : '')}>
           {app ? page : <><Header path={path} />{page}<Footer /></>}
         </div>
-        {signIn && <RolePicker onClose={() => setSignIn(false)} />}
+        {demoOpen && <RolePicker onClose={() => setDemoOpen(false)} />}
         {doc && !redirect && <DocViewer doc={doc} onClose={() => setDoc(null)} />}
       </DocCtx.Provider>
-    </SignInCtx.Provider>
+    </DemoCtx.Provider></AuthCtx.Provider>
   </LangCtx.Provider>;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<Site />);
+consumeAuthLink().finally(() => ReactDOM.createRoot(document.getElementById('root')).render(<Site />));
 </script>
 <template id="__bundler_thumbnail" data-bg-color="#066D67"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#066D67"/><path d="M30 70V44h8v-6h8v-6h8v6h8v6h8v26z" fill="#F7F6F1"/></svg></template>
 </body>

@@ -19,7 +19,7 @@ export async function sendInvestorAlert({id,createdAt}, formName, post=fetch) {
 
 export async function storeLead(store,record,context,formName,send=sendInvestorAlert) {
  await store.setJSON('requests/'+record.id,record);
- if(record.type!=='investor' || context.deploy?.context!=='production') return;
+ if(!['investor','institution'].includes(record.type) || context.deploy?.context!=='production') return;
 
  // A mail failure must never turn a committed registration into a failed POST.
  const notify=async()=>{

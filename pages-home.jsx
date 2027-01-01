@@ -82,7 +82,7 @@ function Home() {
           <h2 className="h-1">{t('Register Your Interest in Real Estate Investment', 'سجّل اهتمامك بالاستثمار العقاري')}</h2>
           <p className="lead">{t('Tell us about your investment interests and the investment size that suits you so we can better understand your needs and keep you informed about Bunyan’s real estate investment developments.', 'عرّفنا باهتماماتك الاستثمارية وحجم الاستثمار الذي يناسبك، لنفهم احتياجاتك بشكل أفضل ونطلعك على مستجدات بنيان في مجال الاستثمار العقاري.')}</p>
           <p className="small muted">{t('Registering your interest does not constitute a subscription, an investment commitment, an offer or an invitation to invest. Offerings and subscriptions are conducted through capital market institutions licensed by the Capital Market Authority, in accordance with their offering documents.', 'تسجيل الاهتمام لا يُعدّ اشتراكًا أو التزامًا استثماريًا، ولا يمثّل عرضًا أو دعوة للاستثمار. تتم الطروحات والاشتراكات من خلال مؤسسات سوق مالية مرخّصة من هيئة السوق المالية، وفق مستندات الطرح الخاصة بها.')}</p>
-          <a href="https://cma.gov.sa">{t('Capital Market Authority website', 'موقع هيئة السوق المالية')}</a>
+          <a href="https://cma.gov.sa" target="_blank" rel="noopener noreferrer">{t('Capital Market Authority website', 'موقع هيئة السوق المالية')}</a>
         </div>
         <div className="card" style={{ padding: 24 }}><LeadForm /></div>
       </div>
@@ -91,7 +91,7 @@ function Home() {
     <section className="sec">
       <div className="wrap split">
         <div className="sec-head" style={{ position: 'sticky', top: 100, alignSelf: 'start' }}>
-          <span className="label">{t('How it works', 'كيف يشتغل بنيان')}</span>
+          <span className="label">{t('How it works', 'كيف يعمل بنيان')}</span>
           <h2 className="h-1">{t('Built from the ground up, one floor at a time.', 'نبني من الأساس، طابقًا بعد طابق.')}</h2>
           <p className="lead">{t('No floor\'s amount is released before the floor below it is documented. Read from the bottom.', 'لا يُصرف مبلغ طابق قبل توثيق الطابق الذي تحته. اقرأ من الأسفل.')}</p>
         </div>

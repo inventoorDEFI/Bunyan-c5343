@@ -7,7 +7,7 @@ if base not in ('http://127.0.0.1:8888','http://localhost:8888'):
  raise ValueError('Submission checks require isolated Netlify Dev')
 out=Path('artifacts');out.mkdir(exist_ok=True)
 errors=[];failed=[];checks=0
-public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','app/sign-in/investor','build/sign-in/developer','build/sign-in/partner','app/sign-in/inspector','app/sign-in/shariah','app/sign-in/admin']
+public_routes=['','build','institutions','brokers','about','privacy','apply/institution','apply/broker','sign-in','sign-in/new','sign-in/forgot']
 demo_routes=['projects','app/projects/diriyah-courtyard','app/projects/najd-horizon','app/projects/khobar-marina','app/portfolio','app/invest/khobar-marina','build/app/developer','build/app/partner','app/home/inspector','app/home/shariah','app/home/admin']
 retired_routes=['apply/investor','apply/unknown']
 prohibited=re.compile(r'نموّل|تمويل|نربط رأس المال|سجّل كمستثمر|محفظتك|محفظة المستثمر|مطابقة|ستيلار|توكن|ترميز|بلوكتشين|\b(fund|funding|finance|matching|stellar|tokens?|tokenization|blockchain|invest)\b|connecting capital|register as an investor|subscribe now|your portfolio|investor portfolio',re.I)
@@ -44,6 +44,7 @@ with sync_playwright() as p:
      assert page.locator('html').get_attribute('dir')==('rtl' if lang=='ar' else 'ltr'),'direction'
      over=page.evaluate('document.documentElement.scrollWidth-innerWidth')
      assert over<=1,f'horizontal overflow {over}px'
+     assert not re.search(r'wasl\.capital|privacy@',page.content()),'retired address'
      expect(page.locator('footer .disclaimer')).to_have_text(copy[lang]['disclaimer'])
      for selector in ['meta[name="description"]','meta[property="og:description"]']:
       expect(page.locator(selector)).to_have_attribute('content',copy[lang]['meta'])
@@ -54,7 +55,7 @@ with sync_playwright() as p:
       expect(page.locator('.home-hero .lead')).to_have_text(copy[lang]['hero_lead'])
      if route in demo_routes + retired_routes:
       expect(page).to_have_url(f'{base}/#/{lang}/institutions')
-      assert page.locator('.demo-banner').count()==0,'demo rendered before sign-in'
+      assert page.locator('.demo-banner').count()==0,'demo rendered before it was opened'
      public_copy=page.locator('body').inner_text()
      public_copy=public_copy.replace(copy[lang]['banner'],'')
      attributes=page.locator('[alt],[title],[aria-label],meta[content]').evaluate_all(
@@ -93,7 +94,8 @@ with sync_playwright() as p:
   page.screenshot(path=str(out/f'home-{lang}-{width}.png'),full_page=True)
  # Marketing interactions, keyboard focus trap and form validation.
  page.set_viewport_size({'width':1440,'height':1000});page.goto(f'{base}/#/en')
- page.get_by_role('button',name='Sign in',exact=True).click();assert page.get_by_role('dialog').is_visible()
+ page.get_by_role('link',name='Sign in',exact=True).click();expect(page).to_have_url(f'{base}/#/en/sign-in')
+ page.get_by_role('button',name='View product demo',exact=True).click();assert page.get_by_role('dialog').is_visible()
  page.keyboard.press('Shift+Tab');assert page.get_by_role('dialog').evaluate('(d)=>d.contains(document.activeElement)')
  page.keyboard.press('Escape');expect(page.get_by_role('dialog')).to_have_count(0)
  for lang in ['en','ar']:
@@ -154,9 +156,8 @@ with sync_playwright() as p:
   demo=browser.new_page(viewport={'width':390,'height':900})
   demo.on('pageerror',lambda e:errors.append(str(e)))
   demo.goto(f'{base}/#/{lang}/institutions')
-  demo.get_by_role('button',name='Sign in' if lang=='en' else 'تسجيل الدخول',exact=True).click()
-  demo.get_by_role('button',name=re.compile('Institution product demo' if lang=='en' else 'نموذج توضيحي لمنتج المؤسسات')).click()
-  demo.get_by_role('button',name='Enter demo workspace' if lang=='en' else 'ادخل مساحة العمل التجريبية',exact=True).click()
+  demo.get_by_role('button',name='View product demo' if lang=='en' else 'استعراض النموذج التوضيحي',exact=True).click()
+  demo.get_by_role('button',name=re.compile('Investor view' if lang=='en' else 'واجهة المستثمر')).click()
   expect(demo).to_have_url(f'{base}/#/{lang}/projects')
   for route in demo_routes:
    demo.goto(f'{base}/#/{lang}/{route}')
@@ -187,7 +188,7 @@ with sync_playwright() as p:
   expect(demo.locator('.pcard')).to_have_count(2)
   demo.evaluate('window.scrollTo(0, document.body.scrollHeight)')
   expect(demo.locator('.demo-banner')).to_be_in_viewport()
-  demo.get_by_role('link',name='Sign out' if lang=='en' else 'خروج',exact=True).click()
+  demo.get_by_role('link',name='Exit demo' if lang=='en' else 'إنهاء العرض',exact=True).click()
   demo.goto(f'{base}/#/{lang}/app/portfolio')
   expect(demo).to_have_url(f'{base}/#/{lang}/institutions')
   demo.close()

@@ -1,10 +1,10 @@
 const NAV = [
   ['build', 'Bunyan Build', 'بنيان بيلد'], ['institutions', 'For institutions', 'للمؤسسات'], ['brokers', 'For brokers', 'للوسطاء'], ['about', 'About', 'عن بنيان'],
 ];
-const SignInCtx = React.createContext(() => {});
+const DemoCtx = React.createContext(() => {});
 
 function Header({ path }) {
-  const t = useT(); const l = useLang(); const h = useHref(); const openSignIn = React.useContext(SignInCtx);
+  const t = useT(); const l = useLang(); const h = useHref(); const user = React.useContext(AuthCtx);
   const [menu, setMenu] = React.useState(false);
   const other = l === 'ar' ? 'en' : 'ar';
   const cur = path.join('/');
@@ -15,7 +15,7 @@ function Header({ path }) {
       <nav className="nav">{NAV.map(([p, en, ar]) => <a key={p} href={h(p)} aria-current={path[0] === p ? 'page' : undefined} className={path[0] === p ? 'on' : ''}>{t(en, ar)}</a>)}</nav>
       <div className="hdr-end">
         <a className="lang" href={href(other, cur)} lang={other}>{l === 'ar' ? 'English' : 'العربية'}</a>
-        <button className="btn btn-primary btn-signin" aria-label={t('Sign in', 'تسجيل الدخول')} onClick={() => openSignIn()}><Icon name="log-in" flip /><span>{t('Sign in', 'تسجيل الدخول')}</span></button>
+        <a className="btn btn-primary btn-signin" aria-label={user ? t('Account', 'الحساب') : t('Sign in', 'تسجيل الدخول')} href={h(user ? 'account' : 'sign-in')}><Icon name="log-in" flip /><span>{user ? t('Account', 'الحساب') : t('Sign in', 'تسجيل الدخول')}</span></a>
         <button className="menu-btn" aria-expanded={menu} aria-label={t('Menu', 'القائمة')} onClick={() => setMenu(!menu)}><Icon name={menu ? 'x' : 'menu'} /></button>
       </div>
     </div>
@@ -50,15 +50,15 @@ function Footer() {
       <div className="disclaimer">
         <RegulatoryDisclaimer />
       </div>
-      <div className="small" style={{ paddingBottom: 28, color: 'var(--slate-500)' }}>© 2026 Bunyan</div>
+      <div className="small" style={{ paddingBottom: 28, color: 'var(--slate-500)' }}>© {new Date().getFullYear()} Bunyan</div>
     </div>
   </footer>;
 }
 
 const ROLES = [
-  { k: 'investor', icon: 'wallet', en: 'Institution product demo', ar: 'نموذج توضيحي لمنتج المؤسسات', dEn: 'Explore example projects and the institution’s investor view', dAr: 'استعرض أمثلة المشاريع وواجهة المستثمر لدى المؤسسة', app: 'app' },
+  { k: 'investor', icon: 'wallet', en: 'Investor view', ar: 'واجهة المستثمر', dEn: 'Explore example projects and the institution’s investor view', dAr: 'استعرض أمثلة المشاريع وواجهة المستثمر لدى المؤسسة', app: 'app' },
   { k: 'developer', icon: 'building-2', en: 'Developer', ar: 'مطوّر', dEn: 'Prepare your project and readiness file', dAr: 'تجهيز المشروع وملف الجاهزية', app: 'build' },
-  { k: 'partner', icon: 'landmark', en: 'Capital partner', ar: 'شريك رأس المال', dEn: 'CMA-licensed institution: deal room and review', dAr: 'مؤسسة مرخّصة: غرفة الصفقات والمراجعة', app: 'build' },
+  { k: 'partner', icon: 'landmark', en: 'Licensed institution', ar: 'مؤسسة مرخّصة', dEn: 'Deal room and file review', dAr: 'غرفة الصفقات ومراجعة الملفات', app: 'build' },
   { k: 'inspector', icon: 'hard-hat', en: 'Certified inspector', ar: 'المعاين المعتمد', dEn: 'Submit and sign milestone evidence', dAr: 'رفع أدلة المراحل وتوقيعها', app: 'app' },
   { k: 'shariah', icon: 'shield-check', en: 'Shariah advisor', ar: 'مستشار شرعي', dEn: 'Review structures and sign milestones', dAr: 'مراجعة الهياكل وتوقيع المراحل', app: 'app' },
   { k: 'admin', icon: 'key-round', en: 'Admin', ar: 'مشرف', dEn: 'Track sign-offs and workspace activity', dAr: 'متابعة الاعتمادات ونشاط مساحة العمل', app: 'app' },
@@ -95,9 +95,9 @@ function Sheet({ title, onClose, children }) {
 
 function RolePicker({ onClose }) {
   const t = useT(); const h = useHref();
-  const go = (r) => { onClose(); location.hash = h((r.app === 'build' ? 'build/sign-in/' : 'app/sign-in/') + r.k); };
-  return <Sheet title={t('Sign in as', 'الدخول بصفتك')} onClose={onClose}>
-    <p className="small muted" style={{ marginBottom: 16 }}>{t('Choose your role. Developers and capital partners continue to Bunyan Build.', 'اختر دورك. يتابع المطوّرون وشركاء رأس المال إلى بنيان بيلد.')}</p>
+  const go = (r) => { onClose(); Session.set(r.k); location.hash = h(r.k === 'investor' ? 'projects' : (r.app === 'build' ? 'build/app/' : 'app/home/') + r.k); };
+  return <Sheet title={t('Product demo', 'النموذج التوضيحي')} onClose={onClose}>
+    <p className="small muted" style={{ marginBottom: 16 }}>{t('Choose a view to explore. All projects, names and figures are fictional, and no account is needed.', 'اختر الواجهة التي تريد استعراضها. جميع المشاريع والأسماء والأرقام غير حقيقية، ولا يلزم حساب.')}</p>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {['app', 'build'].map((grp) => <React.Fragment key={grp}>
         <span className="label" style={{ marginTop: grp === 'build' ? 12 : 0 }}>{grp === 'app' ? t('Bunyan app', 'تطبيق بنيان') : t('Bunyan Build', 'بنيان بيلد')}</span>
@@ -198,10 +198,9 @@ const APPLICATIONS = {
   institution: 'https://waslcapital.netlify.app/cmi.html',
 };
 const APPLY_URL = APPLICATIONS.developer;
-const LIVE_URL = { app: 'https://bunyan.capital/sign-in', build: 'https://wasl.capital/sign-in' };
 function PrepareBtn({ cls = 'btn btn-primary btn-lg' }) {
   const t = useT();
   return <a className={cls} href={APPLY_URL} target="_blank" rel="noopener noreferrer">{t('Submit Your Project', 'قدّم مشروعك')}<Icon name="arrow-up-right" flip /></a>;
 }
 
-Object.assign(window, { LIVE_URL, Header, Footer, RolePicker, LeadForm, SignInCtx, RegulatoryDisclaimer, ROLES, PrepareBtn, APPLY_URL, Sheet, DISCLAIMER_EN, DISCLAIMER_AR });
+Object.assign(window, { Header, Footer, RolePicker, LeadForm, DemoCtx, RegulatoryDisclaimer, ROLES, PrepareBtn, APPLY_URL, Sheet, DISCLAIMER_EN, DISCLAIMER_AR });

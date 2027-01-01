@@ -46,3 +46,54 @@
   to = "/index.html"
   status = 404
   force = true
+
+# The site routes by hash, so typed addresses land on the matching page.
+[[redirects]]
+  from = "/sign-in"
+  to = "/#/ar/sign-in"
+  status = 302
+
+[[redirects]]
+  from = "/signin"
+  to = "/#/ar/sign-in"
+  status = 302
+
+[[redirects]]
+  from = "/login"
+  to = "/#/ar/sign-in"
+  status = 302
+
+[[redirects]]
+  from = "/privacy"
+  to = "/#/ar/privacy"
+  status = 302
+
+[[redirects]]
+  from = "/en"
+  to = "/#/en"
+  status = 302
+
+[[redirects]]
+  from = "/ar"
+  to = "/#/ar"
+  status = 302
+
+[[redirects]]
+  from = "/build"
+  to = "/#/ar/build"
+  status = 302
+
+[[redirects]]
+  from = "/institutions"
+  to = "/#/ar/institutions"
+  status = 302
+
+[[redirects]]
+  from = "/brokers"
+  to = "/#/ar/brokers"
+  status = 302
+
+[[redirects]]
+  from = "/about"
+  to = "/#/ar/about"
+  status = 302

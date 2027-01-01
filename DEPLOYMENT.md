@@ -39,7 +39,16 @@ This cloud session has no Netlify account binding, and outbound access to `api.n
 
 The upload is a frontend demonstration, not a financial transaction backend. Its original demo labels and disclosures remain visible. The investor, developer, institution, inspector, Shariah and admin workspaces retain the original demo functionality. Sign-in, Nafath approval, holdings, document signing, tranches and subscription flows in these workspaces are demonstrations; they do not authenticate real users, move funds, submit investments or write to Stellar. Do not enter real identity documents into demo screens.
 
-The original developer application URL (`https://waslcapital.netlify.app`) and live sign-in URLs (`https://bunyan.capital/sign-in`, `https://wasl.capital/sign-in`) are preserved. Verify ownership and operation of these external services before using them. This project does not create those services or the original 80-question developer application. Institution and broker CTA buttons now open the same site's working request forms in new tabs, retaining their original copy.
+Developer, broker and partnership applications open at `https://waslcapital.netlify.app` (a separate project). The site must not link to wasl.capital.
+
+## Institution accounts
+
+`accounts.jsx` provides sign-up, email confirmation, sign-in and password reset on bunyan.capital using Netlify Identity (`/.netlify/identity`, same origin).
+
+- Enable it once under **Project configuration → Identity**, with open registration. Until then the Sign in page records institution access requests through `/api/leads` instead.
+- `netlify/functions/identity.mjs` rejects incomplete sign-ups and sends a reference-only notification after the email is confirmed.
+- Review accounts in the project's Identity user list. Add the role `verified` after checking the CMA licence; it shows at the user's next sign-in.
+- Identity does not run under Netlify Dev. Test on a deploy.
 
 ## Copy preservation
 

@@ -23,10 +23,10 @@ function FormBand({ url, title, lead, cta }) {
 }
 
 function Institutions() {
-  const t = useT();
+  const t = useT(); const openDemo = React.useContext(DemoCtx);
   return <main>
     <PageHead label={t('For licensed institutions', 'للمؤسسات المرخّصة')} title={t('Prepared files in, verified milestones out.', 'ملفات مجهّزة عند الدخول، ومراحل موثّقة بعد الإغلاق.')} lead={t('Bunyan gives CMA-licensed institutions tools to receive and review complete developer files, and an operating record to document milestones after close.', 'يوفّر بنيان للمؤسسات المرخّصة من هيئة السوق المالية أدوات لاستقبال ملفات مطوّرين مكتملة ومراجعتها، وسجلًا تشغيليًا لتوثيق المراحل بعد الإغلاق.')}>
-      <div><a className="btn btn-primary btn-lg" href={APPLICATIONS.institution} target="_blank" rel="noopener noreferrer">{t('Apply for Partnership', 'قدّم طلب الشراكة')}</a></div>
+      <div><a className="btn btn-primary btn-lg" href={APPLICATIONS.institution} target="_blank" rel="noopener noreferrer">{t('Apply for Partnership', 'قدّم طلب الشراكة')}</a> <button type="button" className="btn btn-secondary btn-lg" onClick={openDemo}>{t('View product demo', 'استعراض النموذج التوضيحي')}</button></div>
     </PageHead>
     <div className="wrap"><div className="parapet"></div></div>
     <section className="sec">
@@ -103,14 +103,17 @@ function About() {
 function Privacy() {
   const t = useT();
   const secs = [
-    [t('Who we are', 'من نحن'), t('Bunyan operates bunyan.capital and is the controller of personal data collected through this website.', 'يشغّل بنيان موقع bunyan.capital، وهو المتحكم في البيانات الشخصية التي تُجمع عبره.')],
-    [t('What we collect', 'ما نجمعه'), t('Data you enter in our forms: name, contact details, city, licence numbers and your message. Sign-in to the apps uses Nafath; we receive the identity attributes Nafath shares.', 'البيانات التي تدخلها في النماذج: الاسم وبيانات التواصل والمدينة وأرقام التراخيص ورسالتك. ويتم الدخول إلى التطبيقات عبر نفاذ، ونستلم بيانات الهوية التي يشاركها نفاذ.')],
-    [t('Why we use it', 'لماذا نستخدمها'), t('To respond to your request, verify licences, and operate the services you sign up for. We process form data on the basis of your consent.', 'للرد على طلبك والتحقق من التراخيص وتشغيل الخدمات التي تشترك فيها. ونعالج بيانات النماذج بناءً على موافقتك.')],
-    [t('Where it is stored', 'أين تُحفظ'), t('In a single database hosted for Bunyan. We do not sell personal data.', 'في قاعدة بيانات واحدة مستضافة لبنيان. ولا نبيع البيانات الشخصية.')],
-    [t('Your rights', 'حقوقك'), t('Under the Personal Data Protection Law you may request access, correction or deletion, and withdraw consent at any time by writing to privacy@bunyan.capital.', 'وفق نظام حماية البيانات الشخصية يحق لك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، وسحب موافقتك في أي وقت بالكتابة إلى privacy@bunyan.capital.')],
+    [t('Who we are', 'من نحن'), t('Bunyan operates bunyan.capital and is the controller of personal data collected through this website. Contact: rand@bunyan.capital.', 'يشغّل بنيان موقع bunyan.capital، وهو جهة التحكم في البيانات الشخصية التي تُجمع عبره. للتواصل: rand@bunyan.capital.')],
+    [t('What we collect', 'ما نجمعه'), t('Details you enter when you register interest or request institution access: name, contact details, preferences, institution, job title and licence number. We also keep the time and version of your consent, and a one-way digest of your IP address to limit repeated submissions.', 'البيانات التي تدخلها عند تسجيل الاهتمام أو طلب وصول المؤسسات: الاسم وبيانات التواصل والتفضيلات واسم المؤسسة والمسمى الوظيفي ورقم الترخيص. ونحتفظ أيضًا بوقت موافقتك وإصدارها، وببصمة مشفّرة باتجاه واحد لعنوان الإنترنت للحد من الطلبات المتكررة.')],
+    [t('Institution accounts', 'حسابات المؤسسات'), t('If you create an account, our hosting provider’s sign-in service stores your email, the details you entered and a hashed form of your password. Bunyan cannot read your password. The service emails you to confirm your address or reset your password.', 'عند إنشاء حساب، تحفظ خدمة تسجيل الدخول لدى مزوّد الاستضافة بريدك والبيانات التي أدخلتها وصيغة مشفّرة من كلمة المرور. ولا يستطيع بنيان الاطّلاع على كلمة مرورك. وترسل الخدمة رسائل لتأكيد بريدك أو إعادة تعيين كلمة المرور.')],
+    [t('Why we use it', 'لماذا نستخدمها'), t('To respond to your request, check licences, and manage institution access. We process this data on the basis of your consent, and we do not sell it.', 'للرد على طلبك والتحقق من التراخيص وإدارة وصول المؤسسات. ونعالج هذه البيانات بناءً على موافقتك، ولا نبيعها.')],
+    [t('Where it is stored', 'أين تُحفظ'), t('The website and its data are hosted by Netlify on servers outside the Kingdom of Saudi Arabia, including in the United States.', 'يُستضاف الموقع وبياناته لدى Netlify على خوادم خارج المملكة العربية السعودية، بما في ذلك الولايات المتحدة.')],
+    [t('Application forms', 'نماذج الطلبات'), t('The developer, broker and partnership applications open on a separate page and store your answers in a separate database. Each form asks for its own consent.', 'تُفتح طلبات المطوّرين والوسطاء والشراكة في صفحة مستقلة وتُحفظ إجاباتها في قاعدة بيانات منفصلة، ويطلب كل نموذج موافقة خاصة به.')],
+    [t('Cookies and browser storage', 'ملفات الارتباط والتخزين في المتصفح'), t('We use cookies and browser storage only to keep you signed in, remember your language, and run the product demo. We do not use advertising or tracking cookies.', 'نستخدم ملفات الارتباط والتخزين في المتصفح فقط لإبقاء دخولك نشطًا وتذكّر لغتك وتشغيل النموذج التوضيحي. ولا نستخدم ملفات ارتباط للإعلان أو التتبع.')],
+    [t('Your rights', 'حقوقك'), t('Under the Personal Data Protection Law you may request access, correction or deletion, and withdraw consent at any time by writing to rand@bunyan.capital.', 'وفق نظام حماية البيانات الشخصية يحق لك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، وسحب موافقتك في أي وقت بالكتابة إلى rand@bunyan.capital.')],
   ];
   return <main>
-    <PageHead label={t('Privacy notice', 'إشعار الخصوصية')} title={t('How Bunyan handles personal data', 'كيف يتعامل بنيان مع البيانات الشخصية')} lead={t('Draft for legal review. Version privacy-2026-10.', 'مسودة للمراجعة القانونية. الإصدار privacy-2026-10.')} />
+    <PageHead label={t('Privacy notice', 'إشعار الخصوصية')} title={t('How Bunyan handles personal data', 'كيف يتعامل بنيان مع البيانات الشخصية')} lead={t('Last updated 1 January 2027. Version privacy-2027-01.', 'آخر تحديث: ١ يناير ٢٠٢٧. الإصدار privacy-2027-01.')} />
     <section className="wrap" style={{ paddingBottom: 72 }}>
       <div className="list" style={{ maxWidth: 820 }}>{secs.map(([h, p], i) => <div key={i} style={{ gridTemplateColumns: '1fr', gap: 6, paddingBlock: 20 }}><h2 className="h-3">{h}</h2><p className="muted">{p}</p></div>)}</div>
     </section>

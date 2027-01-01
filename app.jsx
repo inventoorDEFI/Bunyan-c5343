@@ -11,7 +11,7 @@ function AppBar({ product, demo = false }) {
     <div className="hdr-end">
       <a className="lang" href={href(l === 'ar' ? 'en' : 'ar', location.hash.split('/').slice(2).join('/'))}>{l === 'ar' ? 'English' : 'العربية'}</a>
       {role && <span className="badge b-neutral" style={{ display: 'none' }}>{t(role.en, role.ar)}</span>}
-      {role ? <a className="btn btn-secondary" href={h('')} onClick={() => Session.clear()} style={{ height: 36 }}>{t('Sign out', 'خروج')}</a> : <a className="btn btn-secondary" href={h('app/sign-in/investor')} style={{ height: 36 }}>{t('Sign in', 'دخول')}</a>}
+      {role ? <a className="btn btn-secondary" href={h('')} onClick={() => Session.clear()} style={{ height: 36 }}>{t('Exit demo', 'إنهاء العرض')}</a> : null}
     </div>
   </div>
     {demo && role && <nav className="wrap demo-nav" aria-label={t('Demo navigation', 'التنقل في النموذج التوضيحي')}>
@@ -23,49 +23,6 @@ function AppBar({ product, demo = false }) {
 function AppFooter() {
   const t = useT();
   return <footer style={{ borderTop: '1px solid var(--line)', marginTop: 48 }}><div className="wrap" style={{ paddingTop: 20, display: 'flex', gap: 16, flexWrap: 'wrap' }} ><a href="mailto:info@bunyan.capital" dir="ltr">info@bunyan.capital</a><span className="muted" dir="ltr">bunyan.capital</span></div><div className="wrap disclaimer" style={{ color: 'var(--text-muted)', borderTop: 0 }}><RegulatoryDisclaimer /></div></footer>;
-}
-
-function SignIn({ product, roleKey }) {
-  const t = useT(); const h = useHref(); const role = ROLES.find((r) => r.k === roleKey) || ROLES[0];
-  const institutionDemo = role.k === 'investor';
-  const nafath = ['developer', 'inspector'].includes(role.k);
-  const [mode, setMode] = React.useState('demo');
-  const [step, setStep] = React.useState('start'); const [code] = React.useState(10 + Math.floor(Math.random() * 89));
-  const [id, setId] = React.useState('');
-  React.useEffect(() => { if (step === 'wait') { const x = setTimeout(() => setStep('ok'), 2400); return () => clearTimeout(x); } if (step === 'ok') { const x = setTimeout(() => { Session.set(role.k); location.hash = h(role.k === 'investor' ? 'projects' : (product === 'build' ? 'build/app/' : 'app/home/') + role.k); }, 700); return () => clearTimeout(x); } }, [step]);
-  const live = LIVE_URL[product === 'build' ? 'build' : 'app'];
-  return <>
-    <AppBar product={product} demo={mode === 'demo'} />
-    <main className="wrap" style={{ paddingBlock: 40, display: 'grid', placeItems: 'center' }}>
-      <div className="card" style={{ width: '100%', maxWidth: 460, padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className="ri" style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'var(--surface-sunken)', display: 'grid', placeItems: 'center' }}><Icon name={role.icon} size={22} /></span>
-          <div><span className="label">{t('Signing in as', 'الدخول بصفة')}</span><div style={{ fontWeight: 600, fontSize: 18 }}>{t(role.en, role.ar)}</div></div></div>
-        {!institutionDemo && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          {[['demo', 'Demo mode', 'وضع العرض التجريبي', 'No account. Fictional data.', 'بدون حساب. بيانات وهمية.'], ['live', 'Live access', 'الدخول الفعلي', 'Opens the real application.', 'يفتح التطبيق الفعلي.']].map(([k, en, ar, dEn, dAr]) => <button key={k} className="role" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, ...(mode === k ? { borderColor: 'var(--teal-600)', background: 'var(--teal-50)' } : {}) }} onClick={() => setMode(k)}><b style={{ fontSize: 14 }}>{t(en, ar)}</b><span className="small muted">{t(dEn, dAr)}</span></button>)}
-        </div>}
-        {mode === 'live' ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p className="small muted">{t('You will sign in with your real account. Data there is live.', 'بتدخل بحسابك الفعلي، والبيانات هناك حقيقية.')}</p>
-          <a className="btn btn-primary btn-lg" href={live} target="_blank" rel="noopener">{t('Continue to live sign-in', 'المتابعة للدخول الفعلي')}<Icon name="arrow-up-right" flip /></a>
-          <span className="dest">{live.replace('https://', '')}</span>
-        </div> : nafath ? <>
-          {step === 'start' && <form onSubmit={(e) => { e.preventDefault(); if (/^\d{10}$/.test(id)) setStep('wait'); }} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div className="field"><label htmlFor="nid">{t('National ID or Iqama number', 'رقم الهوية الوطنية أو الإقامة')}</label><input id="nid" className="inp mono" dir="ltr" inputMode="numeric" maxLength={10} placeholder="1XXXXXXXXX" value={id} onChange={(e) => setId(e.target.value.replace(/\D/g, ''))} /><button type="button" className="btn btn-ghost" style={{ height: 30, alignSelf: 'flex-start' }} onClick={() => setId('1012345678')}>{t('Use demo ID', 'استخدم رقمًا تجريبيًا')}</button></div>
-            <button className="btn btn-primary btn-lg" disabled={id.length !== 10}><Icon name="fingerprint" />{t('Continue with Nafath', 'المتابعة عبر نفاذ')}</button>
-          </form>}
-          {step !== 'start' && <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', textAlign: 'center', paddingBlock: 8 }}>
-            <p className="muted">{t('Open the Nafath app and choose this number', 'افتح تطبيق نفاذ واختر هذا الرقم')}</p>
-            <div style={{ width: 96, height: 96, borderRadius: 'var(--radius-lg)', border: '2px solid ' + (step === 'ok' ? 'var(--teal-600)' : 'var(--sand-500)'), display: 'grid', placeItems: 'center', fontSize: 40, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{code}</div>
-            <span className={'badge ' + (step === 'ok' ? 'b-success' : 'b-pending')}>{step === 'ok' ? t('Verified', 'تم التحقق') : t('Waiting for Nafath', 'بانتظار نفاذ')}</span>
-          </div>}
-        </> : <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p className="small muted">{t('Demo sign-in for institutional roles. No password needed.', 'دخول تجريبي للأدوار المؤسسية، بدون كلمة مرور.')}</p>
-          <button className="btn btn-primary btn-lg" onClick={() => setStep('ok')}>{step === 'ok' ? t('Opening workspace', 'جارٍ فتح مساحة العمل') : t('Enter demo workspace', 'ادخل مساحة العمل التجريبية')}</button>
-        </div>}
-        <a className="small" href={h('')}>{t('Back to bunyan.capital', 'العودة إلى bunyan.capital')}</a>
-      </div>
-    </main>
-    <AppFooter />
-  </>;
 }
 
 function AppProject({ id }) {
@@ -96,7 +53,7 @@ function AppProject({ id }) {
         </div>
         <div className="card" style={{ padding: 20, position: 'sticky', top: 100 }}>
           <h2 className="h-3" style={{ marginBottom: 4 }}>{t('Floors and approvals', 'الطوابق والاعتمادات')}</h2>
-          <p className="small muted" style={{ marginBottom: 16 }}>{t('Tap a floor to see its amount and documents.', 'اضغط على أي طابق لتشوف مبلغه ومستنداته.')}</p>
+          <p className="small muted" style={{ marginBottom: 16 }}>{t('Tap a floor to see its amount and documents.', 'اضغط على أي طابق لعرض مبلغه ومستنداته.')}</p>
           <FloorLedger p={p} openFirst />
         </div>
       </section>
@@ -159,4 +116,4 @@ function Portfolio() {
       <DemoNote />
     </main><AppFooter /></>;
 }
-Object.assign(window, { SignIn, AppProject, Portfolio, AppBar, AppFooter });
+Object.assign(window, { AppProject, Portfolio, AppBar, AppFooter });

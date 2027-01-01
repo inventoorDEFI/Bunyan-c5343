@@ -14,7 +14,7 @@ test('accepts institutional and broker applications',()=>{assert.ok(validate({ty
 
 import {storeLead,sendInvestorAlert} from '../server/investor-alert.mjs';
 const production={deploy:{context:'production'}};
-test('only a committed investor registration schedules a reference-only notification',async()=>{
+test('only a committed investor or institution registration schedules a reference-only notification',async()=>{
  const records=new Map([['requests/previous','unchanged']]);
  const store={setJSON:async(key,value)=>records.set(key,value)};
  const tasks=[],messages=[];
@@ -32,7 +32,7 @@ test('only a committed investor registration schedules a reference-only notifica
  assert.equal(records.get('requests/previous'),'unchanged');
  assert.equal(tasks.length,1);
  assert.deepEqual(messages,[{receipt:{id,createdAt:record.createdAt},name:'alerts',stored:true}]);
- for(const type of ['broker','institution']) await save({...record,type,id:type});
+ await save({...record,type:'broker',id:'broker'});
  await storeLead(store,record,{deploy:{context:'dev'}},'alerts',send);
  await handleLead(req({...input,consent:false}),{save});
  const failed=await handleLead(req(),{save:r=>storeLead({setJSON:async()=>{throw Error()}},r,context,'alerts',send)});
@@ -58,3 +58,9 @@ test('notification transport retries server rejection with only the saved receip
  assert.deepEqual(calls[0],{url:'https://bunyan.capital/',method:'POST',fields:{'form-name':'alerts',reference:'BN-000000000001',received:'2026-12-30T00:00:00Z'}});
  assert.deepEqual(calls[0],calls[1]);
 });
+
+import {accountIsComplete,notifyAccount} from '../server/accounts.mjs';
+const account={id:'0123456789ab',userMetadata:{account_type:'institution',org:'Example',licence:'123',full_name:'Test',title:'Director',mobile:'0500000000',consent:{version:'privacy-2027-01',at:'2027-01-01T00:00:00Z'}}};
+test('institution requests also send a reference-only notification',async()=>{const sent=[];await storeLead({setJSON:async()=>{}},{type:'institution',id:'BN-1',createdAt:'x',data:{email:'a@b.c'}},production,'alerts',async r=>sent.push(r));assert.deepEqual(sent,[{id:'BN-1',createdAt:'x'}]);});
+test('accounts need institution details and consent',()=>{assert.ok(accountIsComplete(account));assert.ok(accountIsComplete({invitedAt:'x'}));for(const patch of [{org:' '},{licence:undefined},{consent:undefined},{account_type:'other'},{title:'a'.repeat(201)}]) assert.ok(!accountIsComplete({userMetadata:{...account.userMetadata,...patch}}));assert.ok(!accountIsComplete({}));});
+test('account notification carries no personal data and never throws',async t=>{const sent=[];await notifyAccount(account,'alerts',async r=>sent.push(r));assert.equal(sent[0].id,'ACCOUNT-01234567');assert.deepEqual(Object.keys(sent[0]),['id','createdAt']);t.mock.method(console,'error',()=>{});await notifyAccount(account,'alerts',async()=>{throw Error();});});

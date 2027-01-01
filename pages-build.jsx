@@ -26,7 +26,7 @@ function Track() {
 }
 
 function Build() {
-  const t = useT(); const openSignIn = React.useContext(SignInCtx);
+  const t = useT();
   return <main>
     <section className="band-ink">
       <div className="wrap split" style={{ paddingBlock: '48px 0', alignItems: 'end' }}>
@@ -43,27 +43,27 @@ function Build() {
 
     <section className="sec">
       <div className="wrap">
-        <div className="sec-head"><span className="label">{t('What you get', 'وش تحصل')}</span><h2 className="h-1">{t('One complete file for institutional review', 'ملف واحد مكتمل للمراجعة المؤسسية')}</h2></div>
+        <div className="sec-head"><span className="label">{t('What you get', 'ما ستحصل عليه')}</span><h2 className="h-1">{t('One complete file for institutional review', 'ملف واحد مكتمل للمراجعة المؤسسية')}</h2></div>
         <div className="split">
           <div><h3 className="h-3" style={{ marginBottom: 16 }}>{t('Developers', 'المطورون')}</h3>
-            <Checklist items={[t('A guided checklist that tells you which document is needed and why.', 'قائمة واضحة تقول لك وش المستند المطلوب وليش.'), t('A readiness score with the gaps to close before review.', 'درجة جاهزية توضّح النواقص قبل المراجعة.'), t('One data room shared with the institutions you choose.', 'غرفة بيانات وحدة تشاركها مع المؤسسات اللي تختارها.'), t('Clear status at every stage, with the next step named.', 'حالة واضحة لكل مرحلة والخطوة الجاية محددة.')]} /></div>
+            <Checklist items={[t('A guided checklist that tells you which document is needed and why.', 'قائمة إرشادية توضّح المستندات المطلوبة وسبب طلبها.'), t('A readiness score with the gaps to close before review.', 'درجة جاهزية توضّح النواقص قبل المراجعة.'), t('One data room shared with the institutions you choose.', 'غرفة بيانات واحدة تشاركها مع المؤسسات التي تختارها.'), t('Clear status at every stage, with the next step named.', 'حالة واضحة لكل مرحلة مع تحديد الخطوة التالية.')]} /></div>
           <div><h3 className="h-3" style={{ marginBottom: 16 }}>{t('Licensed institutions', 'المؤسسات المرخصة')}</h3>
-            <Checklist items={[t('Prepared files in one structure, easy to compare.', 'ملفات مجهّزة بهيكل واحد وسهلة المقارنة.'), t('Valuation and permits checked before you open the file.', 'التقييم والتراخيص متحقق منها قبل ما تفتح الملف.'), t('Questions, answers and Shariah notes in one place.', 'الأسئلة والأجوبة والملاحظات الشرعية في مكان واحد.'), t('Floor-by-floor approvals after close.', 'اعتمادات طابق بطابق بعد الإغلاق.')]} /></div>
+            <Checklist items={[t('Prepared files in one structure, easy to compare.', 'ملفات مجهّزة بهيكل واحد وسهلة المقارنة.'), t('Valuation and permits checked before you open the file.', 'التقييم والتراخيص متحقَّق منها قبل أن تفتح الملف.'), t('Questions, answers and Shariah notes in one place.', 'الأسئلة والأجوبة والملاحظات الشرعية في مكان واحد.'), t('Floor-by-floor approvals after close.', 'اعتمادات طابق بطابق بعد الإغلاق.')]} /></div>
         </div>
       </div>
     </section>
 
     <section className="sec band-card">
       <div className="wrap">
-        <div className="sec-head"><span className="label">{t('The track', 'المسار')}</span><h2 className="h-1">{t('11 stages in 4 phases', '١١ مرحلة في ٤ أقسام')}</h2><p className="lead">{t('Each phase sits on the one before it. Institutions see the file only after Prepare and Qualify are complete.', 'كل قسم مبني على اللي قبله، والمؤسسات ما تشوف الملف إلا بعد اكتمال التجهيز والتأهيل.')}</p></div>
+        <div className="sec-head"><span className="label">{t('The track', 'المسار')}</span><h2 className="h-1">{t('11 stages in 4 phases', '١١ مرحلة في ٤ أقسام')}</h2><p className="lead">{t('Each phase sits on the one before it. Institutions see the file only after Prepare and Qualify are complete.', 'يُبنى كل قسم على ما قبله، ولا تطّلع المؤسسات على الملف إلا بعد اكتمال التجهيز والتأهيل.')}</p></div>
         <Track />
       </div>
     </section>
 
     <section className="sec">
       <div className="wrap split">
-        <div className="sec-head"><span className="label">{t('Readiness score', 'درجة الجاهزية')}</span><h2 className="h-1">{t('Know where your project stands before an institution does', 'اعرف وين وصل مشروعك قبل ما تشوفه المؤسسة')}</h2><p className="lead">{t('The score is built from six areas. Each missing requirement is listed with what to do next.', 'الدرجة مبنية على ست محاور، وكل متطلب ناقص مذكور مع الخطوة المطلوبة.')}</p></div>
-        <div className="card" style={{ padding: 20 }}><ReadinessBars score={74} /></div>
+        <div className="sec-head"><span className="label">{t('Readiness score', 'درجة الجاهزية')}</span><h2 className="h-1">{t('Know where your project stands before an institution does', 'اعرف جاهزية مشروعك قبل أن تطّلع عليه المؤسسة')}</h2><p className="lead">{t('The score is built from six areas. Each missing requirement is listed with what to do next.', 'تُبنى الدرجة على ستة محاور، ويُذكر كل متطلب ناقص مع الخطوة المطلوبة.')}</p></div>
+        <div className="card" style={{ padding: 20 }}><ReadinessBars score={74} /><p className="demo-note">{t('Example score with fictional data.', 'درجة توضيحية ببيانات غير حقيقية.')}</p></div>
       </div>
     </section>
 
@@ -78,7 +78,7 @@ function Build() {
     <section className="sec">
       <div className="wrap split">
         <div className="sec-head"><span className="label">{t('Who it is for', 'لمن بنيان بيلد')}</span><h2 className="h-1">{t('Mid-sized real estate development projects across Saudi Arabia', 'مشاريع تطوير عقاري متوسطة الحجم في المملكة')}</h2></div>
-        <Checklist items={[t('Developers with a title deed or long-term lease', 'مطورون عندهم صك أو عقد إيجار طويل'), t('Residential, office, hospitality and mixed-use projects', 'مشاريع سكنية ومكتبية وفندقية ومتعددة الاستخدام'), t('Projects with design and permits under way', 'مشاريع بدأت تصاميمها وتراخيصها'), t('Institutions licensed by the Capital Market Authority', 'مؤسسات مرخصة من هيئة السوق المالية')]} />
+        <Checklist items={[t('Developers with a title deed or long-term lease', 'مطورون لديهم صك أو عقد إيجار طويل الأجل'), t('Residential, office, hospitality and mixed-use projects', 'مشاريع سكنية ومكتبية وفندقية ومتعددة الاستخدام'), t('Projects with design and permits under way', 'مشاريع بدأت تصاميمها وتراخيصها'), t('Institutions licensed by the Capital Market Authority', 'مؤسسات مرخصة من هيئة السوق المالية')]} />
       </div>
     </section>
 
@@ -88,7 +88,7 @@ function Build() {
       <div className="parapet lg paper" style={{ transform: 'scaleY(-1)' }}></div>
       <div className="wrap" style={{ paddingBlock: 56, display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
         <h2 className="h-1">{t('Apply with your project', 'قدّم مشروعك')}</h2>
-        <p className="lead" style={{ maxWidth: 620 }}>{t('The application has about 80 questions and opens in a new tab. Our team reviews it and contacts you by email.', 'الطلب فيه حوالي ٨٠ سؤال ويفتح في نافذة جديدة. يراجعه فريقنا ويتواصل معك عبر البريد.')}</p>
+        <p className="lead" style={{ maxWidth: 620 }}>{t('The application has about 80 questions and opens in a new tab. Our team reviews it and contacts you by email.', 'يتضمن الطلب نحو ٨٠ سؤالًا ويفتح في نافذة جديدة. يراجعه فريقنا ويتواصل معك عبر البريد.')}</p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><PrepareBtn cls="btn btn-accent btn-lg" /></div>
         <a href="mailto:info@bunyan.capital" dir="ltr" style={{ color: 'var(--sand-500)' }}>info@bunyan.capital</a>
       </div>
